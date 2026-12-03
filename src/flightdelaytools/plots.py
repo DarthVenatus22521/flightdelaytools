@@ -3,15 +3,70 @@ import matplotlib.pyplot as plt
 from .core import calculate_delay_rates
 
 
-def plot_delay_rates(df, by="origin", ax=None):
-    """Bar chart of 15+-minute arrival-delay percentage by group."""
-    summary = calculate_delay_rates(df, by).sort_values("delay_rate_pct", ascending=False)
+
+def plot_delay_rates(summary, category, ax=None):
+    """
+    Plot 15+ minute arrival delay rates by category.
+
+    Parameters
+    ----------
+    summary : pandas.DataFrame
+        Output from compare_airports() or compare_airlines().
+    category : str
+        Column containing airport or airline identifiers.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes on which to draw the plot.
+
+    Returns
+    -------
+    matplotlib.axes.Axes
+        The completed chart.
+    """
+    required = {
+        category, "delay_rate_pct", "eligible_arrivals"
+    }
+    missing = required - set(summary.columns)
+    if missing:
+        raise ValueError(f"Missing columns: {sorted(missing)}")
+    summary = summary.sort_values(
+        "delay_rate_pct", ascending=False
+    )
     if ax is None:
-        _, ax = plt.subplots(figsize=(8, 4))
-    ax.bar(summary[by].astype(str), summary["delay_rate_pct"])
-    ax.set(ylabel="Delayed arrivals (%)", xlabel=by.replace("_", " ").title(), title="15+ Minute Arrival Delay Rate")
-    ax.tick_params(axis="x", rotation=30)
+        _, ax = plt.subplots(figsize=(10, 5))
+    bars = ax.bar(
+        summary[category],
+        summary["delay_rate_pct"]
+    )
+    for bar, (_, row) in zip(bars, summary.iterrows()):
+        rate = row["delay_rate_pct"]
+        n = int(row["eligible_arrivals"])
+        ax.annotate(
+            f"{rate:.1f}%\n(n={n:,})",
+            xy=(
+                bar.get_x() + bar.get_width() / 2,
+                bar.get_height()
+            ),
+            xytext=(0, 5),
+            textcoords="offset points",
+            ha="center",
+            va="bottom",
+            fontsize=10
+        )
+    max_rate = summary["delay_rate_pct"].max()
+    ax.set_ylim(
+        0,
+        max(5, max_rate * 1.3)
+    )
+    ax.set(
+        title="Arrival Delay Rate by Airport",
+        xlabel="Departure airport",
+        ylabel="Delayed arrivals (%)"
+    )
+    ax.grid(axis="y", alpha=0.2)
+    ax.set_axisbelow(True)
+
     return ax
+
 
 
 def plot_delay_trends(df, ax=None):
@@ -61,8 +116,7 @@ def plot_delay_heatmap(df, ax=None, min_flights=30):
     values = np.ma.masked_invalid(
         pivot.to_numpy(dtype=float)
     )
-    cmap = plt.get_cmap("viridis").copy()
-    cmap.set_bad(color="lightgray")
+    cmap = plt.get_cmap("viridis").with_extremes(bad="lightgray")
     image = ax.imshow(
         values,
         aspect="auto",

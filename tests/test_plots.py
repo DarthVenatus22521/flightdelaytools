@@ -12,6 +12,8 @@ from flightdelaytools import (
     plot_delay_heatmap,
 )
 
+from flightdelaytools import plot_delay_rates
+
 
 @pytest.fixture
 def example_flights():
@@ -60,3 +62,21 @@ def test_invalid_minimum(example_flights):
             example_flights,
             min_flights=0
         )
+
+
+def test_delay_rate_chart_displays_sample_sizes():
+    summary = pd.DataFrame({
+        "origin": ["DFW", "DEN", "SLC"],
+        "delay_rate_pct": [24.58, 17.67, 14.54],
+        "eligible_arrivals": [21790, 24008, 9317]
+    })
+
+    ax = plot_delay_rates(summary, "origin")
+
+    labels = [text.get_text() for text in ax.texts]
+
+    assert len(ax.patches) == 3
+    assert any("24.6%" in label for label in labels)
+    assert any("21,790" in label for label in labels)
+
+    plt.close(ax.figure)
