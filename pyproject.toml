@@ -12,6 +12,8 @@ dependencies = [
     "pandas>=2.0",
     "matplotlib>=3.7",
     "numpy>=2.2.6",
+    "scikit-learn>=1.7.2",
+    "joblib>=1.6.0",
 ]
 
 [project.optional-dependencies]
