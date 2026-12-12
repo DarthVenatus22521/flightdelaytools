@@ -31,6 +31,7 @@ def clean_flight_data(df: pd.DataFrame) -> pd.DataFrame:
     data = df.copy()
     data.columns = [str(c).strip().lower().replace(" ", "_") for c in data.columns]
     data = data.rename(columns={c: ALIASES.get(c, c) for c in data.columns})
+
     if data.columns.duplicated().any():
         duplicates = data.columns[data.columns.duplicated()].tolist()
         raise ValueError(f"Duplicate columns after normalization: {duplicates}")

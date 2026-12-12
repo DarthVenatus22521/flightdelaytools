@@ -1,0 +1,19 @@
+
+# FlightDelayTools runtime requirements
+#
+# Install the package and its dependencies with:
+# python -m pip install -r requirements.txt
+#
+# Dependency versions are maintained in pyproject.toml.
+#
+# Direct dependencies:
+# pandas
+# matplotlib
+# numpy
+# scikit-learn
+# joblib
+# requests
+# pyarrow
+# streamlit
+
+-e .
