@@ -12,7 +12,7 @@ dist/
 *.egg-info/
 
 # Local datasets and generated results
-data/
+/data/
 outputs/
 
 # Documentation build
