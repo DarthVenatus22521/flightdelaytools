@@ -126,7 +126,7 @@ def show_historical(df):
              "delay_rate_pct", "cancellation_rate_pct"]
         ].round(2),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     monthly = (
@@ -178,7 +178,7 @@ def show_weather(df):
     st.dataframe(
         summary.round(2),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     chart = summary.pivot(
@@ -216,7 +216,7 @@ def show_cancellations(df):
     st.dataframe(
         summary.round(2),
         hide_index=True,
-        use_container_width=True,
+        width="stretch",
     )
 
     st.bar_chart(
@@ -245,7 +245,7 @@ def show_cancellations(df):
             .rename("flights")
             .reset_index(),
             hide_index=True,
-            use_container_width=True,
+            width="stretch",
         )
     else:
         st.info(
