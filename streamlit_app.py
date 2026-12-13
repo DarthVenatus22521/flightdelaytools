@@ -4,7 +4,6 @@
 from pathlib import Path
 
 import joblib
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -12,51 +11,41 @@ import streamlit as st
 from flightdelaytools import clean_flight_data, compare_airports
 
 
-REAL_DATA_PATH = Path(
-    "data/processed/flight_weather_merged.parquet"
-)
-
-DEMO_DATA_PATH = Path(
-    "examples/data/demo_flight_weather.parquet"
-)
-
-AVAILABLE_DATASETS = {}
-
-if REAL_DATA_PATH.exists():
-    AVAILABLE_DATASETS["Real BTS + weather data"] = REAL_DATA_PATH
-
-if DEMO_DATA_PATH.exists():
-    AVAILABLE_DATASETS["Synthetic demonstration data"] = DEMO_DATA_PATH
-
-if not AVAILABLE_DATASETS:
-    st.error(
-        "No dataset available. Run the demo data generator "
-        "or the real-data preparation scripts."
-    )
-    st.stop()
-
-with st.sidebar:
-    selected_source = st.selectbox(
-        "Dataset",
-        options=list(AVAILABLE_DATASETS),
-    )
-
-DATA_PATH = AVAILABLE_DATASETS[selected_source]
-
-if selected_source == "Synthetic demonstration data":
-    st.warning(
-        "DEMO MODE: All flight and weather records are synthetic. "
-        "Statistics shown here do not represent actual airline performance."
-    )
-    
-MODEL_PATH = Path("outputs/modeling/best_delay_model.joblib")
-
 st.set_page_config(
     page_title="FlightDelayTools Explorer",
     page_icon="✈️",
     layout="wide",
 )
 
+# All paths are relative to the repository, not the launching terminal.
+ROOT = Path(__file__).resolve().parent
+REAL_DATA_PATH = ROOT / "data/processed/flight_weather_merged.parquet"
+DEMO_DATA_PATH = ROOT / "examples/data/demo_flight_weather.parquet"
+MODEL_PATH = ROOT / "model.joblib"
+
+available_datasets = {}
+if REAL_DATA_PATH.is_file():
+    available_datasets["Real BTS + weather data"] = REAL_DATA_PATH
+if DEMO_DATA_PATH.is_file():
+    available_datasets["Synthetic demonstration data"] = DEMO_DATA_PATH
+
+if not available_datasets:
+    st.error("No dataset available. Generate the synthetic dataset first.")
+    st.stop()
+
+with st.sidebar:
+    selected_source = st.selectbox(
+        "Dataset", options=list(available_datasets), key="data_source"
+    )
+
+DATA_PATH = available_datasets[selected_source]
+IS_DEMO = selected_source == "Synthetic demonstration data"
+
+if IS_DEMO:
+    st.warning(
+        "SYNTHETIC DEMONSTRATION: All displayed flight and weather records "
+        "are artificial. Summary statistics do not reflect actual airline performance."
+    )
 
 
 @st.cache_data(show_spinner="Loading flight and weather data...")
@@ -223,7 +212,7 @@ def show_cancellations(df):
         summary.set_index("origin")["cancellation_rate_pct"]
     )
 
-    if "CancellationCode" in df.columns:
+    if "cancellationcode" in df.columns:
         codes = {
             "A": "Carrier",
             "B": "Weather",
@@ -233,7 +222,7 @@ def show_cancellations(df):
 
         cancelled = df.loc[df["cancelled"].eq(1)].copy()
         cancelled["reason"] = (
-            cancelled["CancellationCode"]
+            cancelled["cancellationcode"]
             .map(codes)
             .fillna("Unknown or not reported")
         )
@@ -260,12 +249,19 @@ def show_predictions(df):
 
     if not MODEL_PATH.exists():
         st.warning(
-            "The trained model file is not available. "
-            "Run examples/predict_delays.py first."
+            "The trained model is not available in this installation. "
+            "See the project README for the model training workflow."
         )
         return
 
+    # Serialized joblib models must be created by a trusted source.
     model = load_prediction_model(str(MODEL_PATH))
+
+    if IS_DEMO:
+        st.caption(
+            "The probability model was trained on real BTS records. "
+            "The route and airline options shown here come from synthetic demo data."
+        )
 
     origin = st.selectbox(
         "Departure airport",
@@ -305,7 +301,11 @@ def show_predictions(df):
             "departure_hour": float(hour),
         }])
 
-        probability = model.predict_proba(flight)[0, 1]
+        try:
+            probability = model.predict_proba(flight)[0, 1]
+        except (ValueError, KeyError) as exc:
+            st.error(f"Prediction input could not be processed: {exc}")
+            return
 
         st.metric(
             "Estimated arrival-delay probability",
