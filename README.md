@@ -61,3 +61,9 @@ outputs/                      generated plots (not committed)
 4. Add package documentation and more tests; review visualization labels and rates.
 
 This repository **does not include any made-up flight data or generated findings**.
+
+## Documentation
+
+Full documentation, examples, and API reference:
+
+https://darthvenatus22521.github.io/flightdelaytools/
