@@ -18,15 +18,60 @@ ALIASES = {
 
 
 def load_flight_data(path: str | Path) -> pd.DataFrame:
-    """Read one BTS CSV file; call clean_flight_data on the result."""
+    """Read one BTS flight-data CSV without modifying its columns.
+    
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Path to the CSV file to load.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Raw BTS records; pass the result to ``clean_flight_data`` before analysis.
+    
+    Examples
+    --------
+    >>> raw = load_flight_data("data/airport_data_combined.csv")
+    >>> cleaned = clean_flight_data(raw)
+    """
     return pd.read_csv(path, low_memory=False)
 
 
 def clean_flight_data(df: pd.DataFrame) -> pd.DataFrame:
-    """Standardize BTS columns and create valid arrival-delay indicators.
-
-    A flight is arrival-delay-eligible if not cancelled/diverted and ARR_DELAY is present.
-    15+ minutes late is delayed. Early arrivals retain negative ARR_DELAY.
+    """Normalize BTS flight data and derive arrival-delay indicators.
+    
+    A flight is eligible for the arrival-delay calculation only when it was
+    not cancelled, not diverted, and has a recorded arrival delay. An
+    eligible arrival delayed by at least 15 minutes is considered delayed;
+    negative arrival delays (early arrivals) are retained.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Raw BTS-style flight records containing flight date, reporting
+        airline, origin, destination, arrival delay, cancellation flag,
+        and diversion flag. Scheduled departure time and delay-cause columns
+        are optional.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Copy with standardized identifiers and types plus ``flight_date``,
+        ``eligible_arrival``, ``arrival_delayed_15``, ``day_of_week``,
+        ``month``, and, when scheduled time is supplied, ``departure_hour``.
+    
+    Raises
+    ------
+    ValueError
+        If required columns are absent or two input columns normalize to
+        the same name.
+    
+    Examples
+    --------
+    >>> raw = load_flight_data("data/airport_data_combined.csv")
+    >>> flights = clean_flight_data(raw)
+    >>> flights[["origin", "eligible_arrival", "arrival_delayed_15"]].head()
     """
     data = df.copy()
     data.columns = [str(c).strip().lower().replace(" ", "_") for c in data.columns]
@@ -60,7 +105,31 @@ def clean_flight_data(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def filter_flights(df: pd.DataFrame, *, airlines=None, origins=None, start=None, end=None) -> pd.DataFrame:
-    """Filter cleaned records; airport selection is by departure airport."""
+    """Select cleaned flights by carrier, origin airport, or date range.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Records returned by ``clean_flight_data``.
+    airlines : str or iterable of str, optional
+        Reporting-airline code(s) to include; default ``None`` includes all.
+    origins : str or iterable of str, optional
+        Departure-airport code(s) to include; default ``None`` includes all.
+    start : str or datetime-like, optional
+        Inclusive earliest flight date; default ``None`` has no lower bound.
+    end : str or datetime-like, optional
+        Inclusive latest flight date; default ``None`` has no upper bound.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Independent copy containing only records satisfying all filters.
+    
+    Examples
+    --------
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> den_2025 = filter_flights(flights, origins="DEN", start="2025-01-01", end="2025-12-31")
+    """
     result = df.copy()
     if airlines is not None:
         result = result[result["airline"].isin([airlines] if isinstance(airlines, str) else airlines)]
@@ -74,10 +143,36 @@ def filter_flights(df: pd.DataFrame, *, airlines=None, origins=None, start=None,
 
 
 def calculate_delay_rates(df: pd.DataFrame, by: str | list[str] = "origin") -> pd.DataFrame:
-    """Return eligible counts, late-arrival counts and rate (%) for each group.
-
-    Cancelled/diverted flights are excluded from the delay-rate denominator.
-    The cancellation rate uses all rows in the group as its denominator.
+    """Summarize arrival-delay and cancellation rates for chosen groups.
+    
+    Only eligible arrivals enter the arrival-delay-rate denominator;
+    cancellation rates use all flights in each group. Rates are percentages.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned records with arrival eligibility and delay indicators.
+    by : str or list of str, default "origin"
+        One or more column names used to group flights.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Group columns plus ``flights``, ``eligible_arrivals``,
+        ``delayed_arrivals``, ``cancelled_flights``,
+        ``average_arrival_delay_minutes``, ``delay_rate_pct``, and
+        ``cancellation_rate_pct``. Groups without eligible arrivals have
+        an undefined (NaN) arrival delay rate.
+    
+    Raises
+    ------
+    ValueError
+        If ``by`` specifies no group columns.
+    
+    Examples
+    --------
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> rates = calculate_delay_rates(flights, by=["origin", "airline"])
     """
     groups = [by] if isinstance(by, str) else list(by)
     if not groups:
@@ -95,21 +190,77 @@ def calculate_delay_rates(df: pd.DataFrame, by: str | list[str] = "origin") -> p
 
 
 def compare_airlines(df: pd.DataFrame) -> pd.DataFrame:
-    """Compare reporting carriers (not marketing airlines)."""
+    """Rank reporting airlines by eligible arrival-delay rate.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Records returned by ``clean_flight_data``.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Carrier-level summary from ``calculate_delay_rates`` sorted by
+        ``delay_rate_pct`` in descending order. Airlines are *reporting*
+        carriers rather than necessarily the marketed brands.
+    
+    Examples
+    --------
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> airline_summary = compare_airlines(flights)
+    """
     return calculate_delay_rates(df, "airline").sort_values("delay_rate_pct", ascending=False)
 
 
 def compare_airports(df: pd.DataFrame) -> pd.DataFrame:
-    """Compare flights departing each origin airport."""
+    """Rank departure airports by eligible arrival-delay rate.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Records returned by ``clean_flight_data``.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Origin-airport summary from ``calculate_delay_rates`` sorted by
+        ``delay_rate_pct`` in descending order.
+    
+    Examples
+    --------
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> airport_summary = compare_airports(flights)
+    """
     return calculate_delay_rates(df, "origin").sort_values("delay_rate_pct", ascending=False)
 
 
 def summarize_delay_causes(df: pd.DataFrame) -> pd.DataFrame:
-    """Sum reported delay-cause minutes across eligible arrivals.
-
-    BTS may leave cause minutes blank for flights below its reporting threshold;
-    these are *not* treated as identified zero causes. These are descriptive
-    totals, not proof that any single factor caused a specific flight delay.
+    """Sum BTS-reported delay-cause minutes for eligible arrivals.
+    
+    Missing cause-minute values are not interpreted as confirmed zeros.
+    These are descriptive reported totals, not flight-level causal findings.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned flights with ``eligible_arrival`` and at least one BTS
+        delay-cause column (carrier, weather, NAS, security, or late aircraft).
+    
+    Returns
+    -------
+    pandas.DataFrame
+        ``cause`` and ``reported_minutes`` columns ordered by decreasing
+        reported minutes; missing totals remain NaN when appropriate.
+    
+    Raises
+    ------
+    ValueError
+        If no recognized delay-cause columns are present.
+    
+    Examples
+    --------
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> cause_totals = summarize_delay_causes(flights)
     """
     present = [c for c in DELAY_CAUSES if c in df]
     if not present:

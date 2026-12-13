@@ -5,22 +5,37 @@ from .core import calculate_delay_rates
 
 
 def plot_delay_rates(summary, category, ax=None):
-    """
-    Plot 15+ minute arrival delay rates by category.
-
+    """Plot arrival-delay percentages for airports or reporting carriers.
+    
+    Each bar is annotated with its delay rate and count of eligible arrivals.
+    
     Parameters
     ----------
     summary : pandas.DataFrame
-        Output from compare_airports() or compare_airlines().
+        Output of ``compare_airports`` or ``compare_airlines`` containing
+        the grouping column, ``delay_rate_pct``, and ``eligible_arrivals``.
     category : str
-        Column containing airport or airline identifiers.
+        Column identifying the displayed groups, e.g. ``"origin"`` or
+        ``"airline"``.
     ax : matplotlib.axes.Axes, optional
-        Existing axes on which to draw the plot.
-
+        Existing axes to use; default ``None`` creates a new figure and axes.
+    
     Returns
     -------
     matplotlib.axes.Axes
-        The completed chart.
+        Axes with labeled delay-rate bars.
+    
+    Raises
+    ------
+    ValueError
+        If any required summary columns are absent.
+    
+    Examples
+    --------
+    >>> import matplotlib.pyplot as plt
+    >>> summary = compare_airports(flights)
+    >>> ax = plot_delay_rates(summary, category="origin")
+    >>> plt.show()
     """
     required = {
         category, "delay_rate_pct", "eligible_arrivals"
@@ -70,7 +85,26 @@ def plot_delay_rates(summary, category, ax=None):
 
 
 def plot_delay_trends(df, ax=None):
-    """Monthly 15+-minute arrival-delay rate over time."""
+    """Plot monthly arrival-delay percentages for cleaned flights.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned records containing month and delay summary fields.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes to use; default ``None`` creates a new figure and axes.
+    
+    Returns
+    -------
+    matplotlib.axes.Axes
+        Axes with a monthly arrival-delay-rate line chart.
+    
+    Examples
+    --------
+    >>> import matplotlib.pyplot as plt
+    >>> ax = plot_delay_trends(flights)
+    >>> plt.show()
+    """
     summary = calculate_delay_rates(df, "month").sort_values("month")
     if ax is None:
         _, ax = plt.subplots(figsize=(8, 4))
@@ -82,8 +116,38 @@ def plot_delay_trends(df, ax=None):
 
 
 def plot_delay_heatmap(df, ax=None, min_flights=30):
-    """Plot arrival delay rates by weekday and scheduled departure hour.
-    Cells with fewer than min_flights eligible arrivals are hidden.
+    """Show delay rates by weekday and scheduled departure hour.
+    
+    Cells with fewer than ``min_flights`` eligible arrivals are masked;
+    masked cells appear light gray rather than as measured zero delay.
+    The heatmap displays weekdays Monday through Sunday and hours 0–23.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned flight records including ``departure_hour`` and
+        ``day_of_week``.
+    ax : matplotlib.axes.Axes, optional
+        Existing axes to use; default ``None`` creates a new figure and axes.
+    min_flights : int, default 30
+        Minimum eligible arrivals required to display a group rate.
+    
+    Returns
+    -------
+    matplotlib.axes.Axes
+        Axes with the weekday/hour heatmap and a percentage color bar.
+    
+    Raises
+    ------
+    ValueError
+        If ``departure_hour`` is absent or ``min_flights`` is not a
+        positive integer.
+    
+    Examples
+    --------
+    >>> import matplotlib.pyplot as plt
+    >>> ax = plot_delay_heatmap(flights, min_flights=30)
+    >>> plt.show()
     """
     if "departure_hour" not in df.columns:
         raise ValueError(

@@ -40,7 +40,37 @@ MODEL_FEATURES = (
 
 
 def prepare_model_data(df):
-    """Prepare eligible flights for predeparture delay prediction."""
+    """Prepare eligible flights for schedule-based delay classification.
+    
+    Creates model features from flight date and scheduled departure hour.
+    Observed weather and post-departure outcomes are not used as predictors.
+    The outcome is an arrival delayed at least 15 minutes, conditional on
+    an eligible completed arrival.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Cleaned flight records containing flight date, carrier, airports,
+        arrival eligibility, arrival-delay indicator, and departure hour.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Eligible records with valid flight dates and departure hours,
+        string categorical features, numeric departure hour, and integer
+        ``delayed`` outcome (0 or 1).
+    
+    Raises
+    ------
+    ValueError
+        If required columns are absent or no eligible records remain.
+    
+    Examples
+    --------
+    >>> from flightdelaytools import clean_flight_data, load_flight_data
+    >>> flights = clean_flight_data(load_flight_data("data/airport_data_combined.csv"))
+    >>> prepared = prepare_model_data(flights)
+    """
     required = {
         "flight_date",
         "airline",
@@ -91,7 +121,32 @@ def prepare_model_data(df):
 
 
 def split_model_data(data):
-    """Split flights chronologically into train, validation, test."""
+    """Partition prepared records into fixed chronological periods.
+    
+    Training uses dates before 2026-01-01; validation uses 2026-01-01
+    through 2026-06-30; testing uses 2026-07-01 through 2026-09-30.
+    No data from 2026-10-01 onward enter the returned partitions.
+    
+    Parameters
+    ----------
+    data : pandas.DataFrame
+        Prepared model records with a datetime-compatible ``flight_date``.
+    
+    Returns
+    -------
+    tuple of pandas.DataFrame
+        Independent ``(train, validation, test)`` subsets.
+    
+    Raises
+    ------
+    ValueError
+        If any of the three date periods has no eligible records.
+    
+    Examples
+    --------
+    >>> train, validation, test = split_model_data(prepared)
+    >>> len(train), len(validation), len(test)
+    """
     dates = data["flight_date"]
 
     train = data.loc[
@@ -121,7 +176,22 @@ def split_model_data(data):
 
 
 def make_preprocessor():
-    """Create preprocessing steps fitted only on training data."""
+    """Construct categorical and numeric model preprocessing steps.
+    
+    Categorical features are imputed with ``"Unknown"`` and one-hot
+    encoded; departure hour is median-imputed. The returned transformer
+    is unfitted and should be fit on training data only.
+    
+    Returns
+    -------
+    sklearn.compose.ColumnTransformer
+        Unfitted transformer configured for ``MODEL_FEATURES``.
+    
+    Examples
+    --------
+    >>> preprocessor = make_preprocessor()
+    >>> transformed = preprocessor.fit_transform(train[MODEL_FEATURES])
+    """
     categorical = Pipeline([
         (
             "imputer",
@@ -156,7 +226,33 @@ def make_preprocessor():
 
 
 def train_delay_models(train):
-    """Fit majority-class baseline and logistic regression."""
+    """Fit a prior-probability baseline and logistic regression classifier.
+    
+    Both models use schedule-based ``MODEL_FEATURES`` to predict the
+    binary ``delayed`` outcome. Logistic regression includes a fitted
+    preprocessor; the baseline predicts the training class prior.
+    
+    Parameters
+    ----------
+    train : pandas.DataFrame
+        Prepared training records containing ``MODEL_FEATURES`` and
+        a binary ``delayed`` outcome with both classes represented.
+    
+    Returns
+    -------
+    dict of str to sklearn estimator
+        Fitted models under ``"Baseline"`` and ``"Logistic Regression"``.
+    
+    Raises
+    ------
+    ValueError
+        If training outcomes do not include both classes.
+    
+    Examples
+    --------
+    >>> models = train_delay_models(train)
+    >>> logistic = models["Logistic Regression"]
+    """
     X_train = train[MODEL_FEATURES]
     y_train = train["delayed"]
 
@@ -190,7 +286,33 @@ def train_delay_models(train):
 
 
 def evaluate_delay_model(model, data):
-    """Evaluate a fitted binary classifier."""
+    """Evaluate a fitted arrival-delay binary classifier.
+    
+    Uses the estimator's default classification threshold for predicted
+    labels and its positive-class probabilities for ranking and calibration
+    metrics. Undefined ROC AUC and average precision become NaN when the
+    evaluation subset contains only one outcome class.
+    
+    Parameters
+    ----------
+    model : sklearn estimator
+        Fitted binary classifier exposing ``predict`` and ``predict_proba``.
+    data : pandas.DataFrame
+        Prepared evaluation records containing ``MODEL_FEATURES`` and
+        binary ``delayed`` labels.
+    
+    Returns
+    -------
+    dict of str to int or float
+        Flight count, observed delay percentage, accuracy, precision,
+        recall, ROC AUC, average precision, Brier score, and confusion
+        matrix counts (true/false positives/negatives).
+    
+    Examples
+    --------
+    >>> results = evaluate_delay_model(models["Logistic Regression"], validation)
+    >>> print(results["roc_auc"])
+    """
     X = data[MODEL_FEATURES]
     y_true = data["delayed"]
 
