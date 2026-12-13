@@ -1,0 +1,28 @@
+
+site_name: FlightDelayTools
+site_description: Python tools for airline delay analysis and prediction
+site_url: https://darthvenatus22521.github.io/flightdelaytools/
+repo_url: https://github.com/DarthVenatus22521/flightdelaytools
+repo_name: DarthVenatus22521/flightdelaytools
+
+theme:
+  name: mkdocs
+  navigation_depth: 3
+
+nav:
+  - Home: index.md
+  - Examples: examples.md
+  - API Reference: api.md
+
+plugins:
+  - search
+  - mkdocstrings:
+      default_handler: python
+      handlers:
+        python:
+          paths: [src]
+          options:
+            show_source: true
+            show_root_heading: true
+            docstring_style: numpy
+            members_order: source
