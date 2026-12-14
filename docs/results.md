@@ -9,26 +9,26 @@ All values on this page come from completed FlightDelayTools acquisition, mergin
 | Monthly BTS files | 21 |
 | Departure airports represented | 362 |
 | Total flight records | 12,300,617 |
-| Airports with downloaded weather | 342 |
-| Flights matched to weather | 12,294,988 |
-| Weather match rate | **99.95%** |
-| Total flights without a weather match | 5,629 |
+| Airports with downloaded weather | 362 |
+| Flights matched to weather | 12,300,613 |
+| Weather match rate | **99.99997%** |
+| Total flights without a weather match | 4 |
 
-**Why 5,629 flights were unmatched:**
+**Why 4 flights were unmatched:**
 
 | Reason | Count |
 |---|---:|
-| Airport has no downloaded weather file | 5,625 |
+| Airport has no downloaded weather file | 0 |
 | Scheduled local departure time was ambiguous | 4 |
 | Valid weather hour not found | 0 |
 
 The four ambiguous flights all have scheduled local departure times between 01:19 and 01:50 on **November 2, 2025**, the autumn daylight-saving transition, at **FAI, LAS, and LAX**. Local time during the repeated hour cannot be unambiguously converted to UTC from the schedule alone; those four records were retained and flagged.
 
-For the earlier 12,224,603 matched flights, an explicit audit found no missing values in `temperature_2m`, `precipitation`, or `wind_speed_10m`. The final merge and dashboard export confirmed 12,294,988 matched rows, but a full field-by-field missing-value audit of every weather variable after the final acquisition run has **not** been claimed here.
+For an earlier merge containing 12,224,603 matched flights, an explicit audit found no missing values in `temperature_2m`, `precipitation`, or `wind_speed_10m`. The final merge and dashboard export confirmed **12,300,613 matched flights**, but a full field-by-field missing-value audit of every weather variable after the final acquisition run has **not** been performed or claimed here.
 
 ### Coverage interpretation
 
-Weather acquisition reached **342 out of 362 airports**, but those airport files correspond to **99.95% of the selected flight records**. The 20 airports without weather represented 5,625 flights, disproportionately at smaller or remote airports (including Alaska and U.S. territories). The weather-matched subset is therefore not necessarily geographically representative of every airport.
+Weather acquisition reached **all 362 departure airports** represented in the selected BTS records. The flight-to-weather match rate is **99.99997%** (12,300,613 of 12,300,617 flights). The four unmatched flights have ambiguous local departure timestamps, not missing airport weather files. This coverage applies to the selected BTS reporting-carrier population, not every airport or flight in the United States, and does not establish that every gridded weather measurement is complete or perfectly representative of conditions on the runway.
 
 Historical weather was retrieved from [Open-Meteo's Historical Weather API](https://open-meteo.com/en/docs/historical-weather-api) at airport coordinates. These are gridded historical estimates, **not** necessarily direct on-airport instrument observations. Airport weather can differ from conditions encountered en route or at the destination.
 
@@ -99,7 +99,7 @@ The test delay rate differs from the training sample's 22.20% and the validation
 
 1. **Association is not causation.** Historical weather-delay comparisons do not isolate the effects of weather from seasonality, airport congestion, schedules, route mix, airline operations, and other factors.
 2. **Reporting population is selective.** BTS reporting-carrier data do not cover every U.S. flight or airport.
-3. **Not all airports have weather.** The flight-weighted coverage is high, but missing airports are unevenly distributed geographically.
+3. **Coverage does not guarantee measurement accuracy.** Weather histories were downloaded for all 362 represented departure airports, but four ambiguous departure timestamps prevent exact hourly matches, and gridded weather may not capture localized airport conditions.
 4. **Weather is historical and gridded.** It is not an advance forecast; the deployed predictive model intentionally excludes historical observed weather as a forward-looking predictor.
 5. **Predictions are conditional.** They do not estimate cancellation or diversion probabilities and should not be used as operational flight guarantees.
 6. **Low recall at 0.50.** The model's default binary classification misses most actual delayed arrivals, even though discrimination and probability scores improve over a majority-class baseline on validation data.

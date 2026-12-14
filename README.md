@@ -12,13 +12,13 @@ The study covers **January 2025–September 2026** (21 monthly BTS files):
 |---|---:|
 | Flight records retained | 12,300,617 |
 | BTS departure airports represented | 362 |
-| Airports with locally cached historical weather | 342 |
-| Flight records matched to an airport-weather hour | 12,294,988 (99.95%) |
-| Records without airport weather | 5,625 |
+| Airports with locally cached historical weather | 362 |
+| Flight records matched to an airport-weather hour | 12,300,613 (99.99997%) |
+| Records without airport weather | 0 |
 | Ambiguous scheduled departure timestamps | 4 |
 | Valid departure timestamps with no corresponding weather hour | 0 |
 
-All BTS flight records were retained; missing weather was **not** imputed. The 20 airports without downloaded weather represented 5,625 flights. This is very high **flight-weighted** coverage, not uniform geographic coverage.
+All BTS flight records were retained; missing weather was **not** imputed. Historical weather files are available for all 362 departure airports. Only four flights could not be matched to a unique weather hour because their scheduled local departure times were ambiguous during the November 2, 2025 daylight-saving transition. The 99.99997% rate describes successful airport-hour joins, not completeness or accuracy of every individual weather measurement.
 
 A schedule-only logistic regression model was trained on a reproducible 15% sample of eligible 2025 arrivals (**1,031,923** training flights). The selected model was evaluated on a fully held-out July–September 2026 test set (**1,769,836** eligible flights): **ROC-AUC 0.6655**, **average precision 0.3942**, **Brier score 0.1818**, and **recall 0.0311** at the default 0.50 threshold. These results describe predictive limitations; the model is **not** an operational flight-alert system.
 
