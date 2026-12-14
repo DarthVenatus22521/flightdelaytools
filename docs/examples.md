@@ -1,112 +1,145 @@
+# Examples and reproducibility
 
-# Examples
+Work from the repository root. Large raw and merged datasets are downloaded or generated locally and are not committed to the repository.
 
-These examples demonstrate the main FlightDelayTools workflows.
+## 1. Install and verify
 
-## Analyze the synthetic dataset
+```bash
+uv sync --extra dev
+uv run pytest -q
+```
 
-The repository includes a small synthetic dataset containing
-24,000 artificial flight records.
+## 2. Explore the included synthetic dataset
+
+The demonstration file contains **24,000 artificial records** and is intended for reproducing examples and exploring the interface, **not** for estimating actual airline performance.
 
 ```python
 import pandas as pd
-
 from flightdelaytools import (
     clean_flight_data,
     compare_airports,
     compare_airlines,
 )
 
-raw = pd.read_parquet(
-    "examples/data/demo_flight_weather.parquet"
-)
-
+raw = pd.read_parquet("examples/data/demo_flight_weather.parquet")
 flights = clean_flight_data(raw)
-
 print(compare_airports(flights))
 print(compare_airlines(flights))
 ```
 
-All results from this dataset are artificial and must not
-be interpreted as actual airline statistics.
-
-## Visualize arrival delays
+To visualize departure-airport delay rates:
 
 ```python
 import matplotlib.pyplot as plt
-
-from flightdelaytools import (
-    plot_delay_rates,
-    compare_airports,
-)
+from flightdelaytools import plot_delay_rates
 
 summary = compare_airports(flights)
-
 ax = plot_delay_rates(summary, "origin")
 ax.figure.tight_layout()
-
 plt.show()
 ```
 
-## Reproduce the full analysis
+## 3. Reproduce the nationwide BTS/weather dataset
 
-Download BTS monthly records:
+The observed study includes monthly BTS departures from **January 2025 through September 2026**. BTS data are available from [TranStats](https://transtats.bts.gov/PREZIP/). Downloading and merging the original data may require substantial local storage and memory; Open-Meteo also imposes API usage limits.
 
 ```bash
+# Download 21 monthly nationwide BTS extracts
 uv run python examples/download_bts_data.py
-```
 
-Combine the monthly datasets:
+# Resolve airport coordinates and IANA time zones
+uv run python examples/build_airport_catalog.py
 
-```bash
-uv run python examples/combine_months.py
-```
-
-Download historical airport weather:
-
-```bash
+# Download and cache historical hourly airport weather
 uv run python examples/download_weather.py
-```
 
-Create the custom flight-and-weather dataset:
-
-```bash
+# Merge each BTS month against local UTC weather hours
 uv run python examples/merge_flight_weather.py
 ```
 
-Generate descriptive results:
+The merge preserves cancelled and diverted flights as well as flights without weather; those records are not silently discarded. Airport time zones are used to convert scheduled local departure times to UTC, and ambiguous daylight-saving times are flagged rather than guessed.
 
-```bash
-uv run python examples/quickstart.py data/airport_data_combined.csv
+**Verified merged result:** 12,300,617 records, with 12,294,988 matched to hourly weather (99.95%). Missing weather comprises 5,625 flights at 20 airports without cached weather and four ambiguous scheduled departure timestamps. See [Results and limitations](results.md).
+
+### Inspect merge output
+
+The merged month files reside under `data/nationwide/processed/`, with a monthly report at `data/nationwide/processed/merge_summary.csv`.
+
+```python
+import pandas as pd
+
+summary = pd.read_csv("data/nationwide/processed/merge_summary.csv")
+print(summary.to_string(index=False))
 ```
 
-## Predict airline delays
-
-After preparing the complete real dataset, train and
-evaluate the predictive models:
+## 4. Export compact nationwide dashboard data
 
 ```bash
-uv run python examples/predict_delays.py
+uv run python examples/export_dashboard_data.py
 ```
 
-This example uses chronological train, validation, and
-test periods to reduce temporal data leakage.
+The script produces three **alternative** aggregations of the same flights under `examples/data/`:
 
-The model predicts arrival delays of at least 15 minutes,
-conditional on the flight operating and having a valid
-recorded arrival.
+| File | Grouping | Size from validated export |
+|---|---|---:|
+| `nationwide_airport_airline_month.parquet` | Month × origin × reporting airline | 0.30 MiB |
+| `nationwide_airport_hour_month.parquet` | Month × origin × scheduled departure hour | 0.60 MiB |
+| `nationwide_airport_weather_month.parquet` | Month × origin × precipitation category | 0.39 MiB |
 
-## Run automated tests
+Each summary independently represents 12,300,617 flights. **Do not add their flight totals together.** Compute rates from summed numerators and denominators after filtering; do not average percentages across groups.
+
+Weather rows distinguish **Dry**, **Precipitation**, and **Unknown** conditions. Historical observed weather is for descriptive analysis, not a future forecast.
+
+## 5. Train and evaluate the nationwide delay model
 
 ```bash
-uv run python -m pytest -q
+uv run python examples/predict_delays.py --nationwide
 ```
 
-## Launch the interactive dashboard
+The predeparture model predicts arrival delays of **15 minutes or more**, conditional on a flight being operated, not diverted, and having a valid arrival-delay observation. It uses **schedule-related inputs**, not observed historical weather as a proxy for information available before departure.
+
+Chronological design:
+
+| Split | Dates | Eligible flights |
+|---|---|---:|
+| Training source | Jan–Dec 2025 | 6,879,484 |
+| Actual sampled training | Jan–Dec 2025 | 1,031,923 (15%) |
+| Validation | Jan–Jun 2026 | 3,402,621 |
+| Held-out test | Jul–Sep 2026 | 1,769,836 |
+
+The model is selected using validation ROC-AUC, before evaluating on the held-out test set. See [Results and limitations](results.md) for measured metrics and a caution about low recall at the 0.50 classification threshold.
+
+Outputs are stored under `outputs/modeling/nationwide/` and kept separate from the original three-airport model. For local Streamlit use, the selected nationwide model can be copied to the project root:
+
+```bash
+cp outputs/modeling/nationwide/best_delay_model.joblib nationwide_model.joblib
+```
+
+## 6. Run the Streamlit dashboard
 
 ```bash
 uv run streamlit run streamlit_app.py
 ```
 
-Select either the complete local dataset or the synthetic
-demonstration dataset when available.
+The sidebar selects either the real nationwide summary dataset or the **synthetic demonstration (24,000 flights)**. Both are available when their respective files exist. Nationwide predictions use `nationwide_model.joblib` (or the local training output); demonstration predictions use the preserved `model.joblib`.
+
+The app includes Historical Trends, Weather Analysis, Cancellations, and Predictions.
+
+## 7. Original three-airport workflow
+
+The original analysis of **DFW, DEN, and SLC** is retained separately. Its acquisition scripts are located in `examples/three_airport/`; this is a preserved baseline, not part of the 362-airport weather download pipeline.
+
+With its local input data available:
+
+```bash
+uv run python examples/predict_delays.py
+```
+
+## 8. Run tests and documentation checks
+
+```bash
+uv run pytest -q
+uv run mkdocs build --strict
+```
+
+The documentation site's navigation and source-generated API reference are configured by `mkdocs.yml` and `docs/api.md`.
