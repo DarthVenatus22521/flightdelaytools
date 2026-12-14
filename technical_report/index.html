@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://darthvenatus22521.github.io/flightdelaytools/technical_report/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Technical Report - FlightDelayTools</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">FlightDelayTools</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Technical Report</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../results/" class="nav-link">Nationwide Results</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../api/" class="nav-link">API Reference</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href=".." class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../examples/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/DarthVenatus22521/flightdelaytools" class="nav-link">DarthVenatus22521/flightdelaytools</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#technical-report-nationwide-airline-arrival-delays" class="nav-link">Technical Report: Nationwide Airline Arrival Delays</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#motivating-question" class="nav-link">Motivating question</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#data-sources-and-custom-dataset-construction" class="nav-link">Data sources and custom dataset construction</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#collection-and-processing-workflow" class="nav-link">Collection and processing workflow</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#verified-data-quality" class="nav-link">Verified data quality</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#key-variables-and-statistical-definitions" class="nav-link">Key variables and statistical definitions</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#exploratory-analysis" class="nav-link">Exploratory analysis</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#monthly-patterns" class="nav-link">Monthly patterns</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#differences-among-busy-departure-airports" class="nav-link">Differences among busy departure airports</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#historical-precipitation-and-arrival-delays" class="nav-link">Historical precipitation and arrival delays</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#predictive-modeling" class="nav-link">Predictive modeling</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#held-out-model-results" class="nav-link">Held-out model results</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#answer-to-the-motivating-question" class="nav-link">Answer to the motivating question</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#limitations-responsible-use-and-next-steps" class="nav-link">Limitations, responsible use, and next steps</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#reproducibility-and-project-links" class="nav-link">Reproducibility and project links</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#contributions-and-ai-assistance" class="nav-link">Contributions and AI assistance</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="technical-report-nationwide-airline-arrival-delays">Technical Report: Nationwide Airline Arrival Delays</h1>
+<p><strong>STAT 386 · Fall 2026 · FlightDelayTools</strong><br />
+<strong>Author:</strong> Spencer Hales (individual project, with instructor approval)<br />
+<strong>Observation period:</strong> January 2025–September 2026</p>
+<h2 id="motivating-question">Motivating question</h2>
+<p><strong>How do arrival-delay rates vary across U.S. departure airports, airlines, seasons, scheduled departure times, and historical weather conditions—and how well can schedule information available before departure predict a delay?</strong></p>
+<p>Arrival delays affect passengers and airline operations, but a single overall delay percentage can obscure important differences across airports, times, and operating conditions. This project builds a reusable Python package and a custom flight-weather dataset to explore those differences. The aim is descriptive inference and transparent predictive evaluation, <strong>not</strong> a causal estimate of weather effects or an operational delay-warning service.</p>
+<h2 id="data-sources-and-custom-dataset-construction">Data sources and custom dataset construction</h2>
+<p>The unit of observation in the primary dataset is <strong>one flight record</strong> from the <a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&amp;gnoyr_VQ=FGJ">Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance collection</a>. The analysis uses 21 monthly BTS extracts, January 2025 through September 2026, representing 12,300,617 reported flights departing from 362 airports. These records are not a census of all U.S. flights.</p>
+<p>I combined BTS records with <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo's Historical Weather API</a>, using airport coordinates and time zones from the airport catalog produced by <code>examples/build_airport_catalog.py</code>. The weather source provides hourly <strong>gridded historical estimates</strong> near each departure airport, rather than guaranteed on-site instrument measurements. The custom dataset is the result of joining these separately sourced flight and weather records; it was not already available in this form.</p>
+<h3 id="collection-and-processing-workflow">Collection and processing workflow</h3>
+<ol>
+<li>Download and extract BTS monthly data with <code>examples/download_bts_data.py</code>.</li>
+<li>Create a 362-airport coordinate and IANA time-zone catalog with <code>examples/build_airport_catalog.py</code>.</li>
+<li>Retrieve and validate cached historical hourly weather for each departure airport with <code>examples/download_weather.py</code>.</li>
+<li>Convert scheduled local departure dates and HHMM times to UTC and join the relevant departure-airport weather hour using <code>examples/merge_flight_weather.py</code>.</li>
+<li>Save 21 processed monthly Parquet datasets and create smaller grouped summaries with <code>examples/export_dashboard_data.py</code>.</li>
+<li>Prepare eligible arrivals for modeling and evaluate the chronological prediction workflow with <code>examples/predict_delays.py --nationwide</code>.</li>
+</ol>
+<p>All flight records were retained during merging. Missing and ambiguous times were flagged, not imputed, and the monthly join checked that records were not duplicated. Airport histories were validated for expected hourly timestamps; the last four unmatched records involve ambiguous local departure times during the November 2, 2025 daylight-saving transition. Collection and final validation were completed by December 14, 2026.</p>
+<h3 id="verified-data-quality">Verified data quality</h3>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>BTS records retained</td>
+<td style="text-align: right;">12,300,617</td>
+</tr>
+<tr>
+<td>Departure airports represented</td>
+<td style="text-align: right;">362</td>
+</tr>
+<tr>
+<td>Airports with downloaded historical weather</td>
+<td style="text-align: right;">362</td>
+</tr>
+<tr>
+<td>Flights with a matched weather hour</td>
+<td style="text-align: right;">12,300,613</td>
+</tr>
+<tr>
+<td>Match rate</td>
+<td style="text-align: right;">99.99997%</td>
+</tr>
+<tr>
+<td>Unmatched: ambiguous scheduled local times</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<td>Unmatched: unavailable airport weather or missing valid hour</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table>
+<p>Weather-hour matching does not prove every gridded weather value is accurate. Previous field audits found no missing temperature, precipitation, or wind-speed values among the matched records audited at that time; this is not a claim that all eight weather fields underwent a final exhaustive missingness audit.</p>
+<h3 id="key-variables-and-statistical-definitions">Key variables and statistical definitions</h3>
+<table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FlightDate</code>, <code>Origin</code>, <code>Dest</code>, <code>Reporting_Airline</code></td>
+<td>Date, departure airport, destination, and reporting carrier</td>
+</tr>
+<tr>
+<td><code>CRSDepTime</code></td>
+<td>Scheduled local departure HHMM, used to construct the UTC weather join key</td>
+</tr>
+<tr>
+<td><code>ArrDelay</code></td>
+<td>Arrival delay in minutes; negative values indicate earlier-than-scheduled arrival</td>
+</tr>
+<tr>
+<td><code>Cancelled</code>, <code>Diverted</code></td>
+<td>Indicators for cancellation and diversion</td>
+</tr>
+<tr>
+<td><code>weather_time_utc</code></td>
+<td>UTC hour used for the historical weather join</td>
+</tr>
+<tr>
+<td><code>temperature_2m</code>, <code>precipitation</code>, <code>wind_speed_10m</code></td>
+<td>Selected hourly gridded weather measurements</td>
+</tr>
+<tr>
+<td><code>weather_matched</code>, <code>weather_status</code></td>
+<td>Weather join success and reason for unmatched observations</td>
+</tr>
+</tbody>
+</table>
+<p>An <strong>eligible arrival</strong> is a flight that was not cancelled or diverted and has a recorded arrival delay. An <strong>arrival delay</strong> means arriving <strong>at least 15 minutes late</strong>. Arrival-delay rates use eligible arrivals as their denominator, while cancellation rates use all flight records in the group. Airports are grouped by <strong>departure</strong> airport, and airline comparisons use the <strong>reporting</strong> airline. These definitions avoid treating cancellations or missing arrival times as on-time arrivals.</p>
+<h2 id="exploratory-analysis">Exploratory analysis</h2>
+<p>The nationwide dashboard groups <strong>the same flight population</strong> by month, airport, reporting airline, scheduled departure hour, and dry-versus-precipitation weather. Rates are computed by dividing aggregated counts by the corresponding eligible-arrival denominator; group percentages are not averaged without weighting.</p>
+<!-- BEGIN AUTO EDA -->
+<h3 id="monthly-patterns">Monthly patterns</h3>
+<p><img alt="Nationwide monthly arrival delay rates" src="../assets/nationwide_monthly_delay.png" /></p>
+<p><em>Figure 1. Monthly nationwide arrival-delay percentages, January 2025–September 2026; rates use eligible arrivals as their denominator.</em></p>
+<p>The highest observed monthly delay rate was <strong>28.89% in 2025-07</strong>, while the lowest was <strong>16.63% in 2025-09</strong>. Monthly variation is descriptive; the figure does not isolate the effect of season from changes in carriers, schedules, or weather.</p>
+<h3 id="differences-among-busy-departure-airports">Differences among busy departure airports</h3>
+<p><img alt="Arrival delay rates at the 15 busiest airports" src="../assets/nationwide_busiest_airports.png" /></p>
+<p><em>Figure 2. The 15 airports with the most BTS departure records; arrival-delay rates use eligible arrivals.</em></p>
+<p>Among the 15 busiest departure airports, <strong>DFW</strong> had the highest arrival delay rate (<strong>28.32%</strong>) and <strong>LAX</strong> the lowest (<strong>19.21%</strong>). This comparison describes the observed flight mix, not a controlled comparison of airport operational quality.</p>
+<h3 id="historical-precipitation-and-arrival-delays">Historical precipitation and arrival delays</h3>
+<p><img alt="Dry versus precipitation arrival delays" src="../assets/nationwide_precipitation.png" /></p>
+<p><em>Figure 3. Arrival-delay rates grouped by whether the matched departure-airport weather hour reported precipitation above zero.</em></p>
+<p>The arrival-delay rate was <strong>33.14%</strong> for eligible arrivals associated with a precipitation hour (<strong>n = 1,793,252</strong>) and <strong>21.01%</strong> for eligible arrivals associated with a dry hour (<strong>n = 10,258,685</strong>). These rates are <strong>unadjusted associations</strong>, not a causal effect estimate.</p>
+<!-- END AUTO EDA -->
+
+<p>The weather comparison is an <strong>unadjusted association</strong>. A difference between wet and dry flight-delay rates could be related to season, congestion, route mix, airline operations, or other factors; it should not be interpreted as the causal effect of precipitation. The airport and airline comparisons likewise reflect differing schedules, passenger markets, and flight exposure, not a standardized performance ranking.</p>
+<h2 id="predictive-modeling">Predictive modeling</h2>
+<p>For a separate predeparture prediction task, I modeled the probability of an arrival delay of at least 15 minutes, <strong>conditional on an eligible arrival</strong>. Predictors include reporting airline, origin, destination, scheduled departure hour, day of week, and month. The model deliberately does <strong>not</strong> use historical observed weather that might be unavailable at the time an advance forecast is made.</p>
+<p>Data were split chronologically, rather than randomly across future and past dates:</p>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Dates</th>
+<th style="text-align: right;">Eligible flights used</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Training population</td>
+<td>Jan–Dec 2025</td>
+<td style="text-align: right;">6,879,484</td>
+</tr>
+<tr>
+<td>Reproducible model-fitting sample</td>
+<td>Jan–Dec 2025</td>
+<td style="text-align: right;">1,031,923 (approximately 15%)</td>
+</tr>
+<tr>
+<td>Validation</td>
+<td>Jan–Jun 2026</td>
+<td style="text-align: right;">3,402,621 (all eligible)</td>
+</tr>
+<tr>
+<td>Held-out test</td>
+<td>Jul–Sep 2026</td>
+<td style="text-align: right;">1,769,836 (all eligible)</td>
+</tr>
+</tbody>
+</table>
+<p>I compared a majority-class baseline against logistic regression and selected logistic regression using <strong>validation ROC-AUC</strong>, without using the held-out test period to select the model.</p>
+<p><img alt="Validation ROC-AUC: baseline versus logistic regression" src="../assets/validation_roc_auc.png" /></p>
+<p><em>Figure 4. The logistic regression achieved validation ROC-AUC 0.6349 versus 0.5000 for the majority-class baseline. Values were obtained from the completed model-evaluation run.</em></p>
+<h3 id="held-out-model-results">Held-out model results</h3>
+<table>
+<thead>
+<tr>
+<th>Metric</th>
+<th style="text-align: right;">Final test result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Accuracy</td>
+<td style="text-align: right;">0.7392</td>
+</tr>
+<tr>
+<td>Precision at 0.50 threshold</td>
+<td style="text-align: right;">0.5076</td>
+</tr>
+<tr>
+<td>Recall at 0.50 threshold</td>
+<td style="text-align: right;"><strong>0.0311</strong></td>
+</tr>
+<tr>
+<td>ROC-AUC</td>
+<td style="text-align: right;"><strong>0.6655</strong></td>
+</tr>
+<tr>
+<td>Average precision</td>
+<td style="text-align: right;">0.3942</td>
+</tr>
+<tr>
+<td>Brier score</td>
+<td style="text-align: right;">0.1818</td>
+</tr>
+<tr>
+<td>Actual delay rate</td>
+<td style="text-align: right;">26.1002%</td>
+</tr>
+</tbody>
+</table>
+<p><img alt="Held-out test confusion matrix" src="../assets/test_confusion_matrix.png" /></p>
+<p><em>Figure 5. At the default 0.50 threshold, the model correctly flagged 14,385 delayed flights but missed 447,545 delayed flights. It also produced 13,953 false positives and 1,293,953 true negatives.</em></p>
+<p>A test ROC-AUC above 0.5 indicates some discrimination, but <strong>3.11% recall</strong> means the default binary decision rule identifies very few actual delayed flights. Precision of 50.76% refers only to the limited subset classified as delayed. Probability outputs may be informative for exploring relative risk, but this model should not be advertised as a dependable flight-alert system. Choosing a lower threshold would require validation-based assessment of the false-alarm/recall tradeoff; no alternative threshold is claimed as selected here.</p>
+<h2 id="answer-to-the-motivating-question">Answer to the motivating question</h2>
+<p>The evidence shows meaningful differences in observed arrival-delay rates across departure airports, months, and historical weather conditions. Among the 15 busiest departure airports, the rate ranged from <strong>19.21% at LAX to 28.32% at DFW</strong>. Nationwide monthly rates ranged from <strong>16.63% in September 2025 to 28.89% in July 2025</strong>. Flights associated with precipitation hours had a <strong>33.14%</strong> delay rate, compared with <strong>21.01%</strong> during dry hours; this unadjusted difference does not establish causality. Schedule-related variables also provided some predictive discrimination: logistic regression improved validation ROC-AUC over the majority-class baseline, but its held-out recall was only <strong>3.11%</strong> at the 0.50 threshold. Together, the findings support <strong>descriptive comparisons and cautious probability exploration</strong>, not causal claims or reliable individual flight warnings.</p>
+<h2 id="limitations-responsible-use-and-next-steps">Limitations, responsible use, and next steps</h2>
+<ul>
+<li><strong>Coverage:</strong> BTS reporting-carrier data omit portions of U.S. aviation; findings should not be generalized to every flight or airport.</li>
+<li><strong>Weather measurement:</strong> Open-Meteo supplies location-based historical estimates; these may differ from actual conditions on the runway, along a route, or at the destination.</li>
+<li><strong>Observational confounding:</strong> Weather comparisons do not adjust for seasonality, airport congestion, airline mix, or prior operational disruptions.</li>
+<li><strong>Prediction population:</strong> Results apply to flights with eligible recorded arrivals, not cancellations or diversions. Model performance may change in later years or different market conditions.</li>
+<li><strong>Software and reproducibility:</strong> The full flight-level and hourly-weather datasets are not included in Git due to size; source links, acquisition/processing scripts, model files, and small <strong>real aggregate</strong> datasets are available. The synthetic demonstration data are explicitly artificial.</li>
+<li><strong>Future improvements:</strong> Compare calibrated probabilities and validation-selected thresholds, examine airport-group performance, and incorporate information genuinely available before departure (such as operational forecasts).</li>
+</ul>
+<p>No personal passenger records are used. Redistribution and use of the weather service should respect the <a href="https://open-meteo.com/en/terms">provider's terms</a>.</p>
+<h2 id="reproducibility-and-project-links">Reproducibility and project links</h2>
+<ul>
+<li><a href="https://github.com/DarthVenatus22521/flightdelaytools">GitHub repository</a></li>
+<li><a href="../api/">API reference</a></li>
+<li><a href="../examples/">Reproduction examples</a></li>
+<li><a href="../results/">Nationwide data and model results</a></li>
+<li><a href="https://transtats.bts.gov/PREZIP/">BTS source data</a></li>
+<li><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo historical weather</a></li>
+</ul>
+<p>The full 21-month acquisition-and-merge pipeline is documented in the example scripts. A reader can run the compact-data dashboard locally without first downloading those large files. The final website must also link to the separately hosted, tested Streamlit application.</p>
+<h2 id="contributions-and-ai-assistance">Contributions and AI assistance</h2>
+<p>This was an <strong>individual project completed with Dr. Kerby's approval</strong>. I was responsible for specifying the question, building and executing the data collection and cleaning pipeline, validating the resulting flight-weather dataset, conducting the analysis and modeling, checking test outputs, and maintaining the repository and documentation.</p>
+<p>I used <strong>OpenAI ChatGPT substantially</strong> to assist with Python code drafting and debugging, package and Streamlit design, documentation edits, and interpretation and presentation of model results. I reviewed and executed the code myself, checked downloaded data and weather matches against program outputs, reran automated tests and documentation builds, and verified installation from a fresh GitHub clone. Results above are from executed analyses rather than invented outputs. AI-generated explanations, plots, and suggested methods were checked against the observed project results before inclusion.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
