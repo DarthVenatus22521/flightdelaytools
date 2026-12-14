@@ -2,14 +2,18 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
          <loc>https://darthvenatus22521.github.io/flightdelaytools/</loc>
-         <lastmod>2026-12-13</lastmod>
+         <lastmod>2026-12-14</lastmod>
     </url>
     <url>
          <loc>https://darthvenatus22521.github.io/flightdelaytools/api/</loc>
-         <lastmod>2026-12-13</lastmod>
+         <lastmod>2026-12-14</lastmod>
     </url>
     <url>
          <loc>https://darthvenatus22521.github.io/flightdelaytools/examples/</loc>
-         <lastmod>2026-12-13</lastmod>
+         <lastmod>2026-12-14</lastmod>
+    </url>
+    <url>
+         <loc>https://darthvenatus22521.github.io/flightdelaytools/results/</loc>
+         <lastmod>2026-12-14</lastmod>
     </url>
 </urlset>
