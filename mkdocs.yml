@@ -2,7 +2,7 @@ site_name: FlightDelayTools
 site_description: Python tools for nationwide airline delay analysis and prediction
 site_url: https://darthvenatus22521.github.io/flightdelaytools/
 repo_url: https://github.com/DarthVenatus22521/flightdelaytools
-edit_uri: edit/main/docs/
+edit_uri: ""
 repo_name: DarthVenatus22521/flightdelaytools
 
 theme:
