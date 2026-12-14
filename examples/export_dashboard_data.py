@@ -114,7 +114,18 @@ def summarize_month(path):
 
 
 def main():
-    """Validate 21 monthly files and write compact dashboard datasets."""
+    """Validate 21 monthly files and write compact dashboard datasets.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/export_dashboard_data.py"""
     files = sorted(SOURCE_DIR.glob('20??_??.parquet'))
     expected = {f'{year}_{month:02d}' for year, months in ((2025, range(1, 13)), (2026, range(1, 10))) for month in months}
     if {p.stem for p in files} != expected or len(files) != 21:

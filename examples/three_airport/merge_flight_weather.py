@@ -26,7 +26,21 @@ AIRPORT_TIMEZONES = {
 
 
 def create_departure_timestamps(flights):
-    """Convert scheduled local departure times to UTC."""
+    """Convert scheduled local departure times to UTC.
+    
+    Parameters
+    ----------
+    flights : pandas.DataFrame
+        BTS flight observations, including dates, times, and origin codes.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Flight records with airport-local scheduled departures converted to UTC.
+    
+    Examples
+    --------
+    >>> flights_with_utc = create_departure_timestamps(flights)"""
     data = flights.copy()
 
     required = {"FlightDate", "CRSDepTime", "Origin"}
@@ -120,7 +134,16 @@ def create_departure_timestamps(flights):
 
 
 def merge_flight_weather():
-    """Build a custom BTS + historical weather dataset."""
+    """Build a custom BTS + historical weather dataset.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Flight records merged with historical airport weather.
+    
+    Examples
+    --------
+    >>> merged = merge_flight_weather()"""
     print("Loading BTS flight data...")
 
     flights = pd.read_csv(

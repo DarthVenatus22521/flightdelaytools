@@ -41,7 +41,23 @@ CHUNK_SIZE = 100_000
 
 
 def download_zip(year, month):
-    """Download the official BTS ZIP, using a local cache."""
+    """Download the official BTS ZIP, using a local cache.
+    
+    Parameters
+    ----------
+    year : int
+        Calendar year of the requested BTS reporting month.
+    month : int
+        Calendar month (1–12) of the requested BTS data.
+    
+    Returns
+    -------
+    pathlib.Path
+        Existing or downloaded BTS ZIP archive path.
+    
+    Examples
+    --------
+    >>> archive = download_zip(2025, 1)"""
     CACHE_DIR.mkdir(parents=True, exist_ok=True)
 
     destination = CACHE_DIR / f"{year}_{month:02d}.zip"
@@ -85,7 +101,23 @@ def download_zip(year, month):
 
 
 def extract_airports(zip_path, output_path):
-    """Extract selected origin airports using chunked CSV reads."""
+    """Extract selected origin airports using chunked CSV reads.
+    
+    Parameters
+    ----------
+    zip_path : str or pathlib.Path
+        BTS source ZIP archive containing monthly CSV data.
+    output_path : str or pathlib.Path
+        Destination file path for extracted monthly records.
+    
+    Returns
+    -------
+    int
+        Number of selected-origin flight records written to CSV.
+    
+    Examples
+    --------
+    >>> rows_written = extract_airports(archive, output_path)"""
     output_path.parent.mkdir(
         parents=True,
         exist_ok=True
@@ -152,6 +184,18 @@ def extract_airports(zip_path, output_path):
 
 
 def main():
+    """Run the script’s command-line workflow.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/three_airport/download_bts_data.py"""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     successful = 0

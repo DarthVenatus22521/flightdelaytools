@@ -30,7 +30,25 @@ API_URL = "https://archive-api.open-meteo.com/v1/archive"
 
 
 def download_airport_weather(airport, latitude, longitude):
-    """Retrieve hourly historical weather for one airport."""
+    """Retrieve hourly historical weather for one airport.
+    
+    Parameters
+    ----------
+    airport : str
+        Three-letter airport code whose weather is requested or validated.
+    latitude : float
+        Airport latitude in decimal degrees.
+    longitude : float
+        Airport longitude in decimal degrees.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Hourly historical weather observations for the requested airport.
+    
+    Examples
+    --------
+    >>> hourly_weather = download_airport_weather("DEN", 39.8561, -104.6737)"""
 
     params = {
         "latitude": latitude,
@@ -72,6 +90,18 @@ def download_airport_weather(airport, latitude, longitude):
 
 
 def main():
+    """Run the script’s command-line workflow.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/three_airport/download_weather.py"""
     all_weather = []
 
     for airport, (latitude, longitude) in AIRPORTS.items():

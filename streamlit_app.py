@@ -41,19 +41,69 @@ DEMO_MODEL_PATH = ROOT / "model.joblib"
 
 
 def divide(numerator, denominator):
-    """Divide scalars or pandas Series, treating zero denominators as missing."""
+    """Divide scalars or pandas Series, treating zero denominators as missing.
+    
+    Parameters
+    ----------
+    numerator : float or pandas.Series
+        Numerator value(s), typically delayed arrivals or other flight counts.
+    denominator : float or pandas.Series
+        Denominator value(s); zero denominators are treated as missing.
+    
+    Returns
+    -------
+    float or pandas.Series
+        Quotient(s); zero denominators yield NaN.
+    
+    Examples
+    --------
+    >>> divide(12, 4)
+        3.0"""
     if isinstance(denominator, pd.Series):
         return numerator.div(denominator.where(denominator.ne(0)))
     return float(numerator) / float(denominator) if denominator else float("nan")
 
 
 def rate(numerator, denominator):
-    """Return a percentage, with missing values for zero denominators."""
+    """Return a percentage, with missing values for zero denominators.
+    
+    Parameters
+    ----------
+    numerator : float or pandas.Series
+        Numerator value(s), typically delayed arrivals or other flight counts.
+    denominator : float or pandas.Series
+        Denominator value(s); zero denominators are treated as missing.
+    
+    Returns
+    -------
+    float or pandas.Series
+        Percentage(s); zero denominators yield NaN.
+    
+    Examples
+    --------
+    >>> rate(1, 4)
+        25.0"""
     return divide(numerator, denominator) * 100
 
 
 def aggregate(df, keys):
-    """Sum flight-level counts at the requested grouping grain."""
+    """Sum flight-level counts at the requested grouping grain.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    keys : list[str]
+        Grouping column names; an empty list requests overall totals.
+    
+    Returns
+    -------
+    pandas.DataFrame or pandas.Series
+        Summed flight-count columns by group or overall when no keys are supplied.
+    
+    Examples
+    --------
+    >>> totals = aggregate(airline_summary, ["Origin"])"""
     columns = [
         "flights", "cancelled_flights", "diverted_flights",
         "eligible_arrivals", "delayed_arrivals", "weather_matched_flights",
@@ -72,7 +122,21 @@ def aggregate(df, keys):
 
 
 def format_metrics(df):
-    """Add percentage columns based on their correct denominators."""
+    """Add percentage columns based on their correct denominators.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    
+    Returns
+    -------
+    pandas.DataFrame or pandas.Series
+        Copy with rate, coverage, and mean-delay metrics derived from the input counts.
+    
+    Examples
+    --------
+    >>> with_rates = format_metrics(airport_counts)"""
     result = df.copy()
     result["arrival_delay_rate_pct"] = rate(
         result["delayed_arrivals"], result["eligible_arrivals"]
@@ -94,7 +158,16 @@ def format_metrics(df):
 
 @st.cache_data(show_spinner="Loading nationwide flight summaries…")
 def load_summaries():
-    """Load preaggregated BTS summaries, validating the underlying totals."""
+    """Load preaggregated BTS summaries, validating the underlying totals.
+    
+    Returns
+    -------
+    dict[str, pandas.DataFrame]
+        Mapping of airline, hour, and weather summary tables, validated against total flights.
+    
+    Examples
+    --------
+    >>> tables = load_summaries()"""
     missing = [str(path) for path in SUMMARY_PATHS.values() if not path.is_file()]
     if missing:
         raise FileNotFoundError(
@@ -115,12 +188,44 @@ def load_summaries():
 
 @st.cache_resource
 def load_prediction_model(path):
-    """Load only the locally produced, trusted nationwide model artifact."""
+    """Load only the locally produced, trusted nationwide model artifact.
+    
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Path to the input data file or trusted model artifact.
+    
+    Returns
+    -------
+    object
+        Deserialized trusted scikit-learn prediction estimator.
+    
+    Examples
+    --------
+    >>> model = load_prediction_model("nationwide_model.joblib")"""
     return joblib.load(path)
 
 
 def show_historical(airline, hourly):
-    """Display properly weighted historical airline and airport trends."""
+    """Display properly weighted historical airline and airport trends.
+    
+    Parameters
+    ----------
+    airline : pandas.DataFrame
+        Preaggregated nationwide airline/airport/month flight summaries.
+    hourly : pandas.DataFrame
+        Preaggregated nationwide departure-hour flight summaries.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_historical(airline_summary, hourly_summary)"""
     st.subheader("Historical flight performance")
     st.caption("BTS-reported departure airports; January 2025–September 2026.")
 
@@ -176,7 +281,23 @@ def show_historical(airline, hourly):
 
 
 def show_weather(weather):
-    """Compare delay rates by historical weather at departure airports."""
+    """Compare delay rates by historical weather at departure airports.
+    
+    Parameters
+    ----------
+    weather : pandas.DataFrame
+        Preaggregated nationwide historical-weather flight summaries.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_weather(weather_summary)"""
     st.subheader("Weather and flight delays")
     known = weather.loc[
         weather["weather_condition"].isin(["Dry", "Precipitation"])
@@ -229,7 +350,23 @@ def show_weather(weather):
 
 
 def show_cancellations(airline):
-    """Report cancellations and diversions without inventing cause codes."""
+    """Report cancellations and diversions without inventing cause codes.
+    
+    Parameters
+    ----------
+    airline : pandas.DataFrame
+        Preaggregated nationwide airline/airport/month flight summaries.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_cancellations(airline_summary)"""
     st.subheader("Cancellations and diversions")
     monthly = format_metrics(aggregate(airline, ["month"]))
     st.write("**Monthly cancellation rate**")
@@ -267,7 +404,23 @@ def show_cancellations(airline):
 
 
 def model_categories(model, feature):
-    """Return a trained categorical feature's known values when available."""
+    """Return a trained categorical feature's known values when available.
+    
+    Parameters
+    ----------
+    model : object
+        Previously fitted classification pipeline.
+    feature : str
+        Categorical predictor to inspect in the fitted pipeline.
+    
+    Returns
+    -------
+    list[str]
+        Sorted observed categories for a fitted feature, or an empty list if unavailable.
+    
+    Examples
+    --------
+    >>> origins = model_categories(model, "origin")"""
     try:
         preprocessing = model.named_steps["preprocessor"]
         categorical = preprocessing.named_transformers_["categorical"]
@@ -280,7 +433,23 @@ def model_categories(model, feature):
 
 
 def show_predictions(airline):
-    """Predict eligible arrival-delay probability using schedule features."""
+    """Predict eligible arrival-delay probability using schedule features.
+    
+    Parameters
+    ----------
+    airline : pandas.DataFrame
+        Preaggregated nationwide airline/airport/month flight summaries.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_predictions(airline_summary)"""
     st.subheader("Predeparture arrival-delay probability")
     model_path = next((p for p in MODEL_CANDIDATES if p.is_file()), None)
     if model_path is None:
@@ -369,7 +538,21 @@ def show_predictions(airline):
 
 @st.cache_data(show_spinner="Loading synthetic demonstration data…")
 def load_demo_data(path):
-    """Load the explicitly synthetic demo with standard BTS cleaning."""
+    """Load the explicitly synthetic demo with standard BTS cleaning.
+    
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Path to the input data file or trusted model artifact.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Cleaned and enriched synthetic flight records.
+    
+    Examples
+    --------
+    >>> demo = load_demo_data("examples/data/demo_flight_weather.parquet")"""
     raw = pd.read_parquet(path)
     if "FlightDate" in raw.columns and "flight_date" in raw.columns:
         original = pd.to_datetime(raw["FlightDate"], errors="coerce", format="mixed")
@@ -385,7 +568,23 @@ def load_demo_data(path):
 
 
 def show_demo_historical(df):
-    """Show exploratory counts and properly denominated rates for demo data."""
+    """Show exploratory counts and properly denominated rates for demo data.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_demo_historical(demo_flights)"""
     st.subheader("Synthetic historical flight performance")
     summary = compare_airports(df)
     st.dataframe(
@@ -403,7 +602,23 @@ def show_demo_historical(df):
 
 
 def show_demo_weather(df):
-    """Compare synthetic precipitation groups for eligible completed arrivals."""
+    """Compare synthetic precipitation groups for eligible completed arrivals.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_demo_weather(demo_flights)"""
     st.subheader("Synthetic weather and flight delays")
     eligible = df.loc[df["eligible_flag"]].copy()
     eligible = eligible.loc[eligible["precipitation"].notna()]
@@ -418,7 +633,23 @@ def show_demo_weather(df):
 
 
 def show_demo_cancellations(df):
-    """Summarize synthetic cancellations and diversions by airport."""
+    """Summarize synthetic cancellations and diversions by airport.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_demo_cancellations(demo_flights)"""
     st.subheader("Synthetic cancellations and diversions")
     summary = df.groupby("origin", observed=True).agg(
         flights=("origin", "size"),
@@ -432,7 +663,23 @@ def show_demo_cancellations(df):
 
 
 def show_demo_predictions(df):
-    """Use the preserved three-airport model with synthetic route options."""
+    """Use the preserved three-airport model with synthetic route options.
+    
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Flight or preaggregated dashboard data to summarize or display.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit app, after preparing the input data::
+    
+            show_demo_predictions(demo_flights)"""
     st.subheader("Synthetic demonstration — flight delay prediction")
     if not DEMO_MODEL_PATH.is_file():
         st.info("The original three-airport model.joblib is unavailable in this installation.")
@@ -475,7 +722,18 @@ def show_demo_predictions(df):
 
 
 def run_demo():
-    """Render the preserved synthetic-data demonstration workflow."""
+    """Render the preserved synthetic-data demonstration workflow.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    Within a Streamlit session::
+    
+            run_demo()"""
     try:
         df = load_demo_data(str(DEMO_DATA_PATH))
     except (OSError, ValueError, KeyError) as exc:
@@ -526,7 +784,18 @@ def run_demo():
 
 
 def main():
-    """Render the nationwide four-tab dashboard."""
+    """Render the nationwide four-tab dashboard.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run streamlit run streamlit_app.py"""
     st.title("✈️ FlightDelayTools Explorer")
     st.write("Explore nationwide BTS flight performance or a clearly labeled synthetic demonstration.")
 
@@ -580,6 +849,21 @@ def main():
         st.caption("All dashboard summaries are from real BTS flight records.")
 
     def subset(df):
+        """Apply the current Streamlit month and airport filters to a summary table.
+        
+        Parameters
+        ----------
+        df : pandas.DataFrame
+            Flight or preaggregated dashboard data to summarize or display.
+        
+        Returns
+        -------
+        pandas.DataFrame
+            Rows within the selected month range and, when set, the selected airports.
+        
+        Examples
+        --------
+        >>> subset_df = subset(airline_summary)"""
         selected = df.loc[df["month"].between(period[0], period[1])]
         if selected_airports:
             selected = selected.loc[selected["Origin"].isin(selected_airports)]

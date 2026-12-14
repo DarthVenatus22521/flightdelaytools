@@ -66,7 +66,29 @@ REQUIRED_BTS_COLUMNS = [
 
 def save_results(models, validation_results, test_metrics,
                  best_name, output_dir):
-    """Save model-comparison results and selected model."""
+    """Save model-comparison results and selected model.
+    
+    Parameters
+    ----------
+    models : dict[str, object]
+        Fitted candidate prediction models keyed by model name.
+    validation_results : pandas.DataFrame
+        Validation metrics for all candidate models.
+    test_metrics : dict[str, object]
+        Held-out test evaluation results for the selected model.
+    best_name : str
+        Selected model name, chosen using validation ROC-AUC.
+    output_dir : str or pathlib.Path
+        Directory for model and evaluation outputs.
+    
+    Returns
+    -------
+    None
+        Writes CSV evaluation reports and a fitted model to disk.
+    
+    Examples
+    --------
+    >>> save_results(models, validation_results, test_metrics, "Logistic Regression", output_dir)"""
     output_dir.mkdir(parents=True, exist_ok=True)
 
     validation_results.to_csv(
@@ -90,7 +112,23 @@ def save_results(models, validation_results, test_metrics,
 
 
 def print_split(name, data):
-    """Print the size and delay rate of a modeling subset."""
+    """Print the size and delay rate of a modeling subset.
+    
+    Parameters
+    ----------
+    name : str
+        Display label for the dataset split being reported.
+    data : pandas.DataFrame
+        Cleaned observations in the requested modeling subset.
+    
+    Returns
+    -------
+    None
+        Prints the modeling subset size and observed delay rate.
+    
+    Examples
+    --------
+    >>> print_split("Training", train)"""
     print(
         f"{name}: {len(data):,} flights "
         f"({data['delayed'].mean():.2%} delayed)"
@@ -98,7 +136,18 @@ def print_split(name, data):
 
 
 def run_original():
-    """Run the original three-airport modeling analysis."""
+    """Run the original three-airport modeling analysis.
+    
+    Returns
+    -------
+    None
+        Performs the described workflow for its side effects.
+    
+    Examples
+    --------
+    Run from a Python session::
+    
+            run_original()"""
     print("\nTHREE-AIRPORT MODELING")
 
     flights = clean_flight_data(
@@ -152,7 +201,16 @@ def run_original():
 
 
 def monthly_files():
-    """Return the validated nationwide monthly file list."""
+    """Return the validated nationwide monthly file list.
+    
+    Returns
+    -------
+    list[pathlib.Path]
+        Chronologically sorted nationwide BTS monthly Parquet files.
+    
+    Examples
+    --------
+    >>> files = monthly_files()"""
     files = sorted(NATIONWIDE_DATA.glob("20??_??.parquet"))
 
     if len(files) != 21:
@@ -181,7 +239,21 @@ def monthly_files():
 
 
 def load_model_month(path):
-    """Load only the required BTS fields for one month."""
+    """Load only the required BTS fields for one month.
+    
+    Parameters
+    ----------
+    path : str or pathlib.Path
+        Path to the input data file or trusted model artifact.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Cleaned eligible modeling observations for the selected month.
+    
+    Examples
+    --------
+    >>> prepared = load_model_month(month_path)"""
     raw = pd.read_parquet(
         path,
         columns=REQUIRED_BTS_COLUMNS,
@@ -192,7 +264,23 @@ def load_model_month(path):
 
 
 def train_nationwide(files, train_fraction):
-    """Sample eligible 2025 flights and fit both models."""
+    """Sample eligible 2025 flights and fit both models.
+    
+    Parameters
+    ----------
+    files : list[pathlib.Path]
+        Monthly nationwide BTS Parquet file paths.
+    train_fraction : float
+        Fraction of eligible 2025 observations randomly sampled for training.
+    
+    Returns
+    -------
+    tuple[dict[str, object], int, int]
+        Fitted models, count of eligible training flights, and sampled training count.
+    
+    Examples
+    --------
+    >>> fitted_models, eligible, sampled = train_nationwide(files, 0.15)"""
     if not 0 < train_fraction <= 1:
         raise ValueError(
             "Training fraction must be between 0 and 1."
@@ -246,11 +334,24 @@ def train_nationwide(files, train_fraction):
 
 def evaluate_nationwide(model, files, period):
     """Evaluate a model on all eligible flights in a period.
-
-    Model predictions are generated one month at a time.
-    Labels and probabilities are aggregated to calculate
-    exact period-wide classification metrics.
-    """
+    
+    Parameters
+    ----------
+    model : object
+        Previously fitted classification pipeline.
+    files : list[pathlib.Path]
+        Monthly nationwide BTS Parquet file paths.
+    period : str
+        Evaluation period: "validation" or "test".
+    
+    Returns
+    -------
+    dict[str, int | float]
+        Full-period classification metrics and confusion-matrix counts.
+    
+    Examples
+    --------
+    >>> metrics = evaluate_nationwide(model, files, "validation")"""
     if period == "validation":
         selected = [
             path for path in files
@@ -328,7 +429,23 @@ def evaluate_nationwide(model, files, period):
 
 
 def run_nationwide(train_fraction):
-    """Train nationwide models and evaluate chronologically."""
+    """Train nationwide models and evaluate chronologically.
+    
+    Parameters
+    ----------
+    train_fraction : float
+        Fraction of eligible 2025 observations randomly sampled for training.
+    
+    Returns
+    -------
+    None
+        Performs the described workflow for its side effects.
+    
+    Examples
+    --------
+    After preparing the required input objects::
+    
+            run_nationwide(train_fraction)"""
     print("\nNATIONWIDE FLIGHT DELAY MODELING")
     print("=" * 55)
 
@@ -405,7 +522,18 @@ def run_nationwide(train_fraction):
 
 
 def main():
-    """Run original or nationwide modeling workflow."""
+    """Run original or nationwide modeling workflow.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/predict_delays.py --nationwide"""
     parser = argparse.ArgumentParser()
 
     parser.add_argument(

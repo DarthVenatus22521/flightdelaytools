@@ -11,6 +11,23 @@ def combine_months(
     input_directory="data/monthly",
     output_file="data/airport_data_combined.csv"
 ):
+    """Load, clean, and combine monthly BTS CSV files, saving the original-column CSV.
+    
+    Parameters
+    ----------
+    input_directory : str or pathlib.Path, optional
+        Directory containing the monthly CSV input files. Default is ``'data/monthly'``.
+    output_file : str or pathlib.Path, optional
+        Destination CSV for combined original-column flight records. Default is ``'data/airport_data_combined.csv'``.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Cleaned combined monthly flights; the original-column CSV is saved separately.
+    
+    Examples
+    --------
+    >>> cleaned = combine_months("data/monthly", "data/airport_data_combined.csv")"""
     directory = Path(input_directory)
     files = sorted(directory.glob("*.csv"))
 

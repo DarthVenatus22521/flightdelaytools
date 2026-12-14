@@ -19,7 +19,23 @@ N = 24_000
 
 
 def generate_demo_data(n=N, seed=SEED):
-    """Generate artificial BTS-compatible flight/weather records."""
+    """Generate artificial BTS-compatible flight/weather records.
+    
+    Parameters
+    ----------
+    n : int, optional
+        Number of synthetic flight records to generate. Default is ``N``.
+    seed : int, optional
+        Random seed for reproducible synthetic observations. Default is ``SEED``.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Reproducible synthetic flight records containing compatible BTS and weather fields.
+    
+    Examples
+    --------
+    >>> demo = generate_demo_data(n=100, seed=386)"""
     rng = np.random.default_rng(seed)
 
     dates = pd.to_datetime(
@@ -139,6 +155,18 @@ def generate_demo_data(n=N, seed=SEED):
 
 
 def main():
+    """Run the script’s command-line workflow.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/generate_demo_data.py"""
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
 
     data = generate_demo_data()

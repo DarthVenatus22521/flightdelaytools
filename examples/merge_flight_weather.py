@@ -33,10 +33,22 @@ WEATHER_COLUMNS = [
 
 def create_utc_timestamps(flights, timezones):
     """Convert local scheduled departures to UTC by airport.
-
-    Ambiguous or nonexistent daylight-saving timestamps
-    remain missing rather than being guessed.
-    """
+    
+    Parameters
+    ----------
+    flights : pandas.DataFrame
+        BTS flight observations, including dates, times, and origin codes.
+    timezones : dict[str, str]
+        Origin-airport code to IANA time-zone name mapping.
+    
+    Returns
+    -------
+    pandas.DataFrame
+        Flight rows with UTC scheduled-departure and hourly weather-join timestamps.
+    
+    Examples
+    --------
+    >>> timestamped = create_utc_timestamps(flights, timezones)"""
     data = flights.copy()
 
     dates = pd.to_datetime(
@@ -104,7 +116,21 @@ def create_utc_timestamps(flights, timezones):
 
 
 def load_month_weather(flights):
-    """Load the relevant cached weather hours for one month."""
+    """Load the relevant cached weather hours for one month.
+    
+    Parameters
+    ----------
+    flights : pandas.DataFrame
+        BTS flight observations, including dates, times, and origin codes.
+    
+    Returns
+    -------
+    tuple[pandas.DataFrame, set[str]]
+        Relevant weather observations and airport codes with available weather files.
+    
+    Examples
+    --------
+    >>> month_weather, available = load_month_weather(timestamped)"""
     frames = []
     available_airports = set()
 
@@ -163,7 +189,23 @@ def load_month_weather(flights):
 
 
 def merge_month(path, timezones):
-    """Merge one month and save the validated result."""
+    """Merge one month and save the validated result.
+    
+    Parameters
+    ----------
+    path : pathlib.Path
+        Raw nationwide monthly BTS Parquet file path.
+    timezones : dict[str, str]
+        Origin-airport code to IANA time-zone name mapping.
+    
+    Returns
+    -------
+    dict[str, int | float | str]
+        Quality-control counts and weather-match rate for the processed month.
+    
+    Examples
+    --------
+    >>> summary = merge_month(month_path, timezones)"""
     period = path.stem
     output = OUTPUT_DIR / f"{period}.parquet"
 
@@ -268,7 +310,18 @@ def merge_month(path, timezones):
 
 
 def main():
-    """Process all monthly flights and report weather coverage."""
+    """Process all monthly flights and report weather coverage.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/merge_flight_weather.py"""
     catalog = pd.read_csv(CATALOG_PATH)
 
     catalog = catalog.loc[

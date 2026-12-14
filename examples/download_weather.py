@@ -63,12 +63,15 @@ REQUIRED_COLUMNS = [
 
 def create_session():
     """Configure an HTTP session with retries.
-
+    
     Returns
     -------
     requests.Session
-        Session configured to retry temporary failures.
-    """
+        Configured HTTP session used for historical weather API requests.
+    
+    Examples
+    --------
+    >>> session = create_session()"""
     session = requests.Session()
 
     retry = Retry(
@@ -93,20 +96,22 @@ def create_session():
 
 def validate_weather(weather, airport):
     """Validate hourly weather timestamps and schema.
-
+    
     Parameters
     ----------
     weather : pandas.DataFrame
-        Weather data for one airport.
+        Preaggregated nationwide historical-weather flight summaries.
     airport : str
-        Expected three-letter airport code.
-
-    Raises
-    ------
-    ValueError
-        If columns, airport identifiers, or hourly
-        timestamps are inconsistent.
-    """
+        Three-letter airport code whose weather is requested or validated.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    >>> validate_weather(weather, "DEN")"""
     missing = set(REQUIRED_COLUMNS) - set(weather.columns)
 
     if missing:
@@ -146,7 +151,23 @@ def validate_weather(weather, airport):
 
 
 def read_cached_weather(path, airport):
-    """Return True if a cached Parquet file is complete."""
+    """Return True if a cached Parquet file is complete.
+    
+    Parameters
+    ----------
+    path : pathlib.Path
+        Path to the cached airport-weather Parquet file.
+    airport : str
+        Three-letter airport code whose weather is requested or validated.
+    
+    Returns
+    -------
+    bool
+        True when the cached file passes weather completeness checks.
+    
+    Examples
+    --------
+    >>> complete = read_cached_weather(path, "DEN")"""
     if not path.is_file():
         return False
 
@@ -171,24 +192,26 @@ def download_airport_weather(
     longitude,
 ):
     """Retrieve and validate hourly weather for one airport.
-
+    
     Parameters
     ----------
     session : requests.Session
-        HTTP session with retries enabled.
+        HTTP session used to retrieve historical weather observations.
     airport : str
-        BTS departure airport code.
+        Three-letter origin airport code for the weather record.
     latitude : float
-        Airport latitude.
+        Airport latitude in decimal degrees.
     longitude : float
-        Airport longitude.
-
+        Airport longitude in decimal degrees.
+    
     Returns
     -------
     pandas.DataFrame
-        Weather observations indexed by UTC hour,
-        with one row per requested hour.
-    """
+        Hourly historical weather observations for the requested airport.
+    
+    Examples
+    --------
+    >>> hourly_weather = download_airport_weather(session, "DEN", 39.8561, -104.6737)"""
     params = {
         "latitude": float(latitude),
         "longitude": float(longitude),
@@ -247,7 +270,23 @@ def download_airport_weather(
 
 
 def save_weather(weather, path):
-    """Atomically save one airport's validated weather."""
+    """Atomically save one airport's validated weather.
+    
+    Parameters
+    ----------
+    weather : pandas.DataFrame
+        Preaggregated nationwide historical-weather flight summaries.
+    path : pathlib.Path
+        Destination Parquet file path.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    >>> save_weather(hourly_weather, path)"""
     temporary = path.with_suffix(".parquet.part")
 
     temporary.unlink(missing_ok=True)
@@ -266,7 +305,27 @@ def save_weather(weather, path):
 
 
 def main(codes=None, limit=None, pause=0.5):
-    """Download missing or incomplete airport weather files."""
+    """Download missing or incomplete airport weather files.
+    
+    Parameters
+    ----------
+    codes : str or None, optional
+        Optional comma-separated airport codes to include; None selects all. Default is ``None``.
+    limit : int or None, optional
+        Optional upper bound on airports processed in this invocation. Default is ``None``.
+    pause : float, optional
+        Delay in seconds between airport requests. Default is ``0.5``.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/download_weather.py"""
     if not CATALOG_PATH.is_file():
         raise FileNotFoundError(
             f"Airport catalog not found: {CATALOG_PATH}"

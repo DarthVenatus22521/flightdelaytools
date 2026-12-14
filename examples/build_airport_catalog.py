@@ -32,12 +32,15 @@ US_COUNTRIES = {
 
 def collect_airports():
     """Count departure airports across all monthly BTS files.
-
+    
     Returns
     -------
     collections.Counter
-        Mapping of airport code to total flight count.
-    """
+        Departure-airport flight counts across the monthly BTS files.
+    
+    Examples
+    --------
+    >>> counts = collect_airports()"""
     files = sorted(MONTHLY_DIR.glob("*.parquet"))
 
     if len(files) != EXPECTED_MONTHS:
@@ -69,13 +72,15 @@ def collect_airports():
 
 def build_catalog():
     """Match BTS airport codes to coordinates and time zones.
-
+    
     Returns
     -------
     pandas.DataFrame
-        One row per BTS departure airport, including
-        geographic metadata and matching status.
-    """
+        Airport metadata, coordinates, time zones, and flight volumes.
+    
+    Examples
+    --------
+    >>> catalog = build_catalog()"""
     counts = collect_airports()
 
     by_iata = airportsdata.load("IATA")
@@ -190,7 +195,18 @@ def build_catalog():
 
 
 def main():
-    """Save and validate the nationwide airport catalog."""
+    """Save and validate the nationwide airport catalog.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/build_airport_catalog.py"""
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     catalog = build_catalog()

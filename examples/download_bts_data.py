@@ -77,7 +77,23 @@ REQUIRED_COLUMNS = {
 
 
 def download_month(year, month):
-    """Return a validated local BTS ZIP file."""
+    """Return a validated local BTS ZIP file.
+    
+    Parameters
+    ----------
+    year : int
+        Calendar year of the requested BTS reporting month.
+    month : int
+        Calendar month (1–12) of the requested BTS data.
+    
+    Returns
+    -------
+    pathlib.Path
+        Cached or newly downloaded and validated BTS monthly ZIP path.
+    
+    Examples
+    --------
+    >>> zip_path = download_month(2025, 1)"""
     filename = f"{year}_{month:02d}.zip"
 
     # The existing three-airport pipeline downloaded
@@ -139,10 +155,22 @@ def download_month(year, month):
 
 def process_month(zip_path, output_path):
     """Convert one BTS ZIP to a compressed Parquet file.
-
-    Keep only analysis fields, retaining every flight
-    regardless of its departure airport.
-    """
+    
+    Parameters
+    ----------
+    zip_path : str or pathlib.Path
+        BTS source ZIP archive containing monthly CSV data.
+    output_path : str or pathlib.Path
+        Destination file path for extracted monthly records.
+    
+    Returns
+    -------
+    tuple[int, int]
+        Number of extracted flight rows and distinct origin airports.
+    
+    Examples
+    --------
+    >>> flights, airports = process_month(zip_path, output_path)"""
     temporary = output_path.with_suffix(".parquet.part")
     temporary.unlink(missing_ok=True)
 
@@ -236,7 +264,23 @@ def process_month(zip_path, output_path):
 
 
 def main(limit_months=None):
-    """Create nationwide monthly flight datasets."""
+    """Create nationwide monthly flight datasets.
+    
+    Parameters
+    ----------
+    limit_months : int or None, optional
+        Optional limit on the number of reporting months to process. Default is ``None``.
+    
+    Returns
+    -------
+    None
+        Renders output, validates data, or writes files as a side effect.
+    
+    Examples
+    --------
+    From the repository root::
+    
+            uv run python examples/download_bts_data.py"""
     MONTHLY_DIR.mkdir(parents=True, exist_ok=True)
 
     months = (
