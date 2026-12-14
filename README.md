@@ -28,7 +28,7 @@ See [Study results and limitations](https://darthvenatus22521.github.io/flightde
 
 ```bash
 # From a clone of this repository
-uv sync --extra dev
+uv sync
 uv run pytest -q
 ```
 
@@ -44,37 +44,31 @@ The package can also be installed directly:
 python -m pip install git+https://github.com/DarthVenatus22521/flightdelaytools.git
 ```
 
-## Run the interactive dashboard
+## Run the Interactive Dashboard
+
+FlightDelayTools includes a four-tab Streamlit dashboard that runs locally directly from the GitHub repository. No external hosting service or full historical-data download is required to explore the included datasets.
+
+**Install and launch:**
 
 ```bash
+git clone https://github.com/DarthVenatus22521/flightdelaytools.git
+cd flightdelaytools
+uv sync
 uv run streamlit run streamlit_app.py
 ```
 
-Select **Real nationwide BTS + historical weather** for aggregated statistics derived from actual BTS records, or **Synthetic demonstration (24,000 flights)** to explore the original example dataset. Synthetic statistics are clearly identified and should not be treated as real airline performance. The nationwide dashboard loads small summary files, not the full 12.3-million-row dataset.
+Streamlit will open the dashboard in your browser, typically at `http://localhost:8501`.
 
-**Hosted dashboard:** Deployment is pending; run locally using the command above until a verified Streamlit URL is added here.
+The sidebar provides two dataset options:
 
-## Reproduce the analysis
+- **Real nationwide BTS + historical weather:** Aggregated statistics representing 12,300,617 BTS flight records across 362 departure airports.
+- **Synthetic demonstration (24,000 flights):** Artificial flight and weather observations provided for testing and exploration.
 
-The large source data and merged individual-flight records are intentionally excluded from Git. The included synthetic example and compact nationwide dashboard summaries are not substitutes for the original BTS and Open-Meteo files.
+Both modes include Historical Trends, Weather Analysis, Cancellations, and Predictions. The application also includes the corresponding trained prediction models.
 
-```bash
-# Download nationwide BTS months and build airport metadata
-uv run python examples/download_bts_data.py
-uv run python examples/build_airport_catalog.py
+The complete nationwide flight-level dataset is not required to run the dashboard because the repository includes compact, precomputed summary files.
 
-# Fetch historical weather (subject to Open-Meteo usage limits)
-uv run python examples/download_weather.py
-
-# Merge, audit, and produce compact deployable summaries
-uv run python examples/merge_flight_weather.py
-uv run python examples/export_dashboard_data.py
-
-# Train a separate nationwide predeparture model
-uv run python examples/predict_delays.py --nationwide
-```
-
-The original three-airport data acquisition scripts are preserved in `examples/three_airport/`. Run `uv run python examples/predict_delays.py` without `--nationwide` for the original three-airport modeling workflow, provided its local data are available.
+**Deployment:** The Streamlit application is intentionally distributed as a locally runnable Python application. Streamlit Community Cloud hosting is not required.
 
 ## Project layout
 
