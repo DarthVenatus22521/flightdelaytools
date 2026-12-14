@@ -17,6 +17,7 @@ dependencies = [
     "requests>=2.34.2",
     "pyarrow>=25.0.1",
     "streamlit>=1.65.0",
+    "airportsdata>=20260315",
 ]
 
 [project.optional-dependencies]

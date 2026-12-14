@@ -1,19 +1,40 @@
 
-"""Download historical hourly weather for DFW, DEN, and SLC."""
+"""Download historical hourly weather for nationwide BTS airports.
 
+Examples
+--------
+Test three airports:
+    uv run python examples/download_weather.py --codes DFW,DEN,PBI
+
+Download weather for every matched airport:
+    uv run python examples/download_weather.py
+
+All data are stored separately from the three-airport study.
+
+Source:
+    https://open-meteo.com/en/docs/historical-weather-api
+"""
+
+import argparse
+import time
 from pathlib import Path
 
 import pandas as pd
 import requests
 
-OUTPUT_DIR = Path("data/weather")
-OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
 
-AIRPORTS = {
-    "DFW": (32.8998, -97.0403),
-    "DEN": (39.8561, -104.6737),
-    "SLC": (40.7899, -111.9791),
-}
+
+ROOT = Path("data/nationwide")
+CATALOG_PATH = ROOT / "airport_catalog.csv"
+WEATHER_DIR = ROOT / "weather"
+WEATHER_DIR.mkdir(parents=True, exist_ok=True)
+
+API_URL = "https://archive-api.open-meteo.com/v1/archive"
+
+START_DATE = "2024-12-31"
+END_DATE = "2026-10-02"
 
 VARIABLES = [
     "temperature_2m",
@@ -26,36 +47,186 @@ VARIABLES = [
     "weather_code",
 ]
 
-API_URL = "https://archive-api.open-meteo.com/v1/archive"
+EXPECTED_HOURS = pd.date_range(
+    start=f"{START_DATE} 00:00",
+    end=f"{END_DATE} 23:00",
+    freq="h",
+    tz="UTC",
+)
+
+REQUIRED_COLUMNS = [
+    "origin",
+    "weather_time_utc",
+    *VARIABLES,
+]
 
 
-def download_airport_weather(airport, latitude, longitude):
-    """Retrieve hourly historical weather for one airport."""
+def create_session():
+    """Configure an HTTP session with retries.
 
+    Returns
+    -------
+    requests.Session
+        Session configured to retry temporary failures.
+    """
+    session = requests.Session()
+
+    retry = Retry(
+        total=0,
+        connect=0,
+        read=0,
+        status=0,
+        backoff_factor=0,
+        respect_retry_after_header=True,
+    )
+
+    adapter = HTTPAdapter(max_retries=retry)
+
+    session.mount("https://", adapter)
+
+    session.headers.update({
+        "User-Agent": "FlightDelayTools/0.1"
+    })
+
+    return session
+
+
+def validate_weather(weather, airport):
+    """Validate hourly weather timestamps and schema.
+
+    Parameters
+    ----------
+    weather : pandas.DataFrame
+        Weather data for one airport.
+    airport : str
+        Expected three-letter airport code.
+
+    Raises
+    ------
+    ValueError
+        If columns, airport identifiers, or hourly
+        timestamps are inconsistent.
+    """
+    missing = set(REQUIRED_COLUMNS) - set(weather.columns)
+
+    if missing:
+        raise ValueError(
+            f"{airport}: missing columns {sorted(missing)}"
+        )
+
+    if not weather["origin"].eq(airport).all():
+        raise ValueError(
+            f"{airport}: incorrect airport identifiers"
+        )
+
+    timestamps = pd.to_datetime(
+        weather["weather_time_utc"],
+        utc=True,
+        errors="coerce",
+    )
+
+    if timestamps.isna().any():
+        raise ValueError(
+            f"{airport}: missing or invalid timestamps"
+        )
+
+    if timestamps.duplicated().any():
+        raise ValueError(
+            f"{airport}: duplicate hourly timestamps"
+        )
+
+    timestamps = pd.DatetimeIndex(timestamps)
+
+    if not timestamps.equals(EXPECTED_HOURS):
+        raise ValueError(
+            f"{airport}: unexpected hourly coverage; "
+            f"found {len(timestamps):,} hours, "
+            f"expected {len(EXPECTED_HOURS):,}"
+        )
+
+
+def read_cached_weather(path, airport):
+    """Return True if a cached Parquet file is complete."""
+    if not path.is_file():
+        return False
+
+    try:
+        weather = pd.read_parquet(path)
+        validate_weather(weather, airport)
+        return True
+
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        ImportError,
+    ):
+        return False
+
+
+def download_airport_weather(
+    session,
+    airport,
+    latitude,
+    longitude,
+):
+    """Retrieve and validate hourly weather for one airport.
+
+    Parameters
+    ----------
+    session : requests.Session
+        HTTP session with retries enabled.
+    airport : str
+        BTS departure airport code.
+    latitude : float
+        Airport latitude.
+    longitude : float
+        Airport longitude.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Weather observations indexed by UTC hour,
+        with one row per requested hour.
+    """
     params = {
-        "latitude": latitude,
-        "longitude": longitude,
-        "start_date": "2025-01-01",
-        "end_date": "2026-10-01",
+        "latitude": float(latitude),
+        "longitude": float(longitude),
+        "start_date": START_DATE,
+        "end_date": END_DATE,
         "hourly": ",".join(VARIABLES),
         "timezone": "UTC",
     }
 
-    response = requests.get(
+    response = session.get(
         API_URL,
         params=params,
-        timeout=180,
+        timeout=(10, 20),
     )
+
     response.raise_for_status()
+    payload = response.json()
 
-    data = response.json()
-
-    if "hourly" not in data:
+    if payload.get("error"):
         raise ValueError(
-            f"No hourly weather returned for {airport}"
+            f"{airport}: {payload.get('reason', 'API error')}"
         )
 
-    weather = pd.DataFrame(data["hourly"])
+    if "hourly" not in payload:
+        raise ValueError(
+            f"{airport}: response missing hourly data"
+        )
+
+    hourly = payload["hourly"]
+
+    missing = set(VARIABLES + ["time"]) - set(hourly)
+
+    if missing:
+        raise ValueError(
+            f"{airport}: missing API fields {sorted(missing)}"
+        )
+
+    weather = pd.DataFrame(hourly)
 
     weather = weather.rename(
         columns={"time": "weather_time_utc"}
@@ -68,58 +239,248 @@ def download_airport_weather(airport, latitude, longitude):
 
     weather["origin"] = airport
 
+    weather = weather[REQUIRED_COLUMNS]
+
+    validate_weather(weather, airport)
+
     return weather
 
 
-def main():
-    all_weather = []
+def save_weather(weather, path):
+    """Atomically save one airport's validated weather."""
+    temporary = path.with_suffix(".parquet.part")
 
-    for airport, (latitude, longitude) in AIRPORTS.items():
-        print(f"Downloading weather for {airport}...")
+    temporary.unlink(missing_ok=True)
 
-        weather = download_airport_weather(
-            airport,
-            latitude,
-            longitude,
+    try:
+        weather.to_parquet(
+            temporary,
+            index=False,
+            compression="zstd",
         )
 
-        path = OUTPUT_DIR / f"{airport}_weather.parquet"
+        temporary.replace(path)
 
-        weather.to_parquet(path, index=False)
+    finally:
+        temporary.unlink(missing_ok=True)
 
-        print(
-            f"  Saved {len(weather):,} hourly records"
+
+def main(codes=None, limit=None, pause=0.5):
+    """Download missing or incomplete airport weather files."""
+    if not CATALOG_PATH.is_file():
+        raise FileNotFoundError(
+            f"Airport catalog not found: {CATALOG_PATH}"
         )
-        print(f"  File: {path}")
 
-        all_weather.append(weather)
+    catalog = pd.read_csv(CATALOG_PATH)
 
-    combined = pd.concat(
-        all_weather,
-        ignore_index=True,
+    catalog = catalog.loc[
+        catalog["status"].eq("matched")
+    ].copy()
+
+    catalog = catalog.sort_values(
+        "flights",
+        ascending=False,
     )
 
-    combined = combined.sort_values(
-        ["origin", "weather_time_utc"]
-    )
+    if codes is not None:
+        requested = {
+            code.strip().upper()
+            for code in codes.split(",")
+            if code.strip()
+        }
 
-    combined.to_parquet(
-        OUTPUT_DIR / "all_airport_weather.parquet",
-        index=False,
-    )
+        available = set(catalog["origin"])
+        missing = requested - available
 
-    print("\nWEATHER DOWNLOAD COMPLETE")
-    print(f"Total hourly records: {len(combined):,}")
+        if missing:
+            raise ValueError(
+                f"Unknown or unmatched airports: "
+                f"{sorted(missing)}"
+            )
+
+        catalog = catalog.loc[
+            catalog["origin"].isin(requested)
+        ]
+
+    if limit is not None:
+        if limit < 1:
+            raise ValueError(
+                "--limit-airports must be positive"
+            )
+
+        catalog = catalog.head(limit)
+
+    if catalog.empty:
+        raise ValueError(
+            "No airports selected for download"
+        )
+
+    session = create_session()
+
+    downloaded = 0
+    cached = 0
+    failed = []
+    missing_weather = 0
+
+    total = len(catalog)
+
+    print("\nNATIONWIDE WEATHER DOWNLOAD")
+    print(f"Selected airports: {total}")
+    print(f"Expected hours per airport: {len(EXPECTED_HOURS):,}")
+    print(f"UTC coverage: {START_DATE} to {END_DATE}")
+    print(f"Output: {WEATHER_DIR}\n")
+
+    try:
+        for number, row in enumerate(
+            catalog.itertuples(index=False),
+            start=1,
+        ):
+            airport = row.origin
+
+            path = (
+                WEATHER_DIR
+                / f"{airport}_weather.parquet"
+            )
+
+            print(
+                f"[{number}/{total}] {airport}",
+                flush=True,
+            )
+
+            if read_cached_weather(path, airport):
+                cached += 1
+                print("  Cached file validated; skipping")
+                continue
+
+            try:
+                weather = download_airport_weather(
+                    session,
+                    airport,
+                    row.latitude,
+                    row.longitude,
+                )
+
+                save_weather(weather, path)
+
+                missing = int(
+                    weather[VARIABLES]
+                    .isna()
+                    .sum()
+                    .sum()
+                )
+
+                missing_weather += missing
+                downloaded += 1
+
+                print(
+                    f"  Saved {len(weather):,} hours; "
+                    f"missing weather values: {missing:,}"
+                )
+
+            
+            except requests.HTTPError as exc:
+                status_code = (
+                    exc.response.status_code
+                    if exc.response is not None
+                    else None
+                )
+
+                if status_code == 429:
+                    print(
+                        "\nOpen-Meteo rate limit reached. "
+                        "Stopping additional requests."
+                    )
+
+                    retry_after = exc.response.headers.get(
+                        "Retry-After"
+                    )
+
+                    if retry_after:
+                        print(
+                            f"Provider Retry-After: {retry_after}"
+                        )
+
+                    failed.append(
+                        (airport, "HTTP 429: rate limited")
+                    )
+                    break
+
+                failed.append((airport, str(exc)))
+                print(f"  FAILED: {exc}")
+
+            except (
+                requests.RequestException,
+                ValueError,
+                OSError,
+            ) as exc:
+                failed.append((airport, str(exc)))
+                print(f"  FAILED: {exc}")
+
+
+            # Avoid sending a burst of requests.
+            if number < total and pause > 0:
+                time.sleep(pause)
+
+    finally:
+        session.close()
+
+    complete = downloaded + cached
+
+    print("\n" + "=" * 55)
+    print("NATIONWIDE WEATHER SUMMARY")
+    print("=" * 55)
+    print(f"Selected airports: {total}")
+    print(f"New downloads: {downloaded}")
+    print(f"Validated cached files: {cached}")
+    print(f"Complete airports: {complete}/{total}")
+    print(f"Failures: {len(failed)}")
     print(
-        "Date range:",
-        combined["weather_time_utc"].min(),
-        "to",
-        combined["weather_time_utc"].max(),
+        "Missing values in new downloads: "
+        f"{missing_weather:,}"
     )
 
-    print("\nMissing values:")
-    print(combined.isna().sum().to_string())
+    if failed:
+        print("\nFailed airports:")
+        for airport, message in failed:
+            print(f"  {airport}: {message}")
+
+    print(f"\nOutput directory: {WEATHER_DIR}")
+
+    if failed:
+        raise SystemExit(
+            "Some airports failed. Rerun to retry "
+            "without downloading completed airports."
+        )
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--codes",
+        default=None,
+        help="Comma-separated codes, e.g. DFW,DEN,PBI",
+    )
+
+    parser.add_argument(
+        "--limit-airports",
+        type=int,
+        default=None,
+        help="Download only the first N airports",
+    )
+
+    parser.add_argument(
+        "--pause",
+        type=float,
+        default=0.5,
+        help="Seconds between requests (default 0.5)",
+    )
+
+    args = parser.parse_args()
+
+    main(
+        codes=args.codes,
+        limit=args.limit_airports,
+        pause=args.pause,
+    )

@@ -1,31 +1,30 @@
 
-"""Download BTS monthly flight data for selected airports.
+"""Download nationwide BTS on-time performance data.
 
 Run:
+    uv run python examples/download_bts_data.py --limit-months 1
     uv run python examples/download_bts_data.py
 
-Source:
-    https://transtats.bts.gov/PREZIP/
+Period: January 2025 through September 2026.
+Source: https://transtats.bts.gov/PREZIP/
+
+The original three-airport data are never modified.
 """
 
-from pathlib import Path
-from urllib.request import Request, urlopen
-from urllib.error import HTTPError, URLError
+import argparse
 import shutil
 import zipfile
+from pathlib import Path
+from urllib.request import Request, urlopen
 
 import pandas as pd
+import pyarrow as pa
+import pyarrow.parquet as pq
 
 
-# -----------------------------------------------
-# Configuration
-# -----------------------------------------------
-AIRPORTS = {"DFW", "DEN", "SLC"}
-
-# Full year of 2025 + available 2026 months.
 MONTHS = (
-    [(2025, m) for m in range(1, 13)]
-    + [(2026, m) for m in range(1, 10)]
+    [(2025, month) for month in range(1, 13)]
+    + [(2026, month) for month in range(1, 10)]
 )
 
 BASE_URL = (
@@ -34,162 +33,277 @@ BASE_URL = (
     "1987_present_{year}_{month}.zip"
 )
 
-OUTPUT_DIR = Path("data/monthly")
-CACHE_DIR = Path("data/downloads")
+ROOT = Path("data/nationwide")
+DOWNLOAD_DIR = ROOT / "downloads"
+MONTHLY_DIR = ROOT / "monthly"
+
+# Reuse the original cached downloads when available.
+OLD_CACHE_DIR = Path("data/downloads")
 
 CHUNK_SIZE = 100_000
 
+# All fields required for cleaning, exploratory analysis,
+# cancellations, weather matching, and model training.
+COLUMNS = [
+    "FlightDate",
+    "Reporting_Airline",
+    "Origin",
+    "Dest",
+    "CRSDepTime",
+    "CRSArrTime",
+    "DepDelay",
+    "ArrDelay",
+    "Cancelled",
+    "CancellationCode",
+    "Diverted",
+    "CarrierDelay",
+    "WeatherDelay",
+    "NASDelay",
+    "SecurityDelay",
+    "LateAircraftDelay",
+    "Distance",
+]
 
-def download_zip(year, month):
-    """Download the official BTS ZIP, using a local cache."""
-    CACHE_DIR.mkdir(parents=True, exist_ok=True)
+REQUIRED_COLUMNS = {
+    "FlightDate",
+    "Reporting_Airline",
+    "Origin",
+    "Dest",
+    "CRSDepTime",
+    "ArrDelay",
+    "Cancelled",
+    "Diverted",
+}
 
-    destination = CACHE_DIR / f"{year}_{month:02d}.zip"
 
-    if destination.exists():
+def download_month(year, month):
+    """Return a validated local BTS ZIP file."""
+    filename = f"{year}_{month:02d}.zip"
+
+    # The existing three-airport pipeline downloaded
+    # full nationwide BTS ZIPs before filtering.
+    old_file = OLD_CACHE_DIR / filename
+
+    if old_file.is_file():
+        try:
+            with zipfile.ZipFile(old_file) as archive:
+                if archive.testzip() is None:
+                    print("  Reusing original cached ZIP")
+                    return old_file
+        except (OSError, zipfile.BadZipFile):
+            pass
+
+    DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+
+    destination = DOWNLOAD_DIR / filename
+
+    if destination.is_file():
         try:
             with zipfile.ZipFile(destination) as archive:
                 if archive.testzip() is None:
-                    print("  Using cached ZIP")
+                    print("  Using nationwide cached ZIP")
                     return destination
-        except zipfile.BadZipFile:
+        except (OSError, zipfile.BadZipFile):
             pass
 
         destination.unlink()
 
     url = BASE_URL.format(year=year, month=month)
-    temporary = destination.with_suffix(".part")
+    temporary = destination.with_suffix(".zip.part")
+    temporary.unlink(missing_ok=True)
 
     print(f"  Downloading {url}")
 
-    request = Request(
-        url,
-        headers={"User-Agent": "Mozilla/5.0"}
-    )
-
     try:
-        with urlopen(request, timeout=120) as response:
+        request = Request(
+            url,
+            headers={"User-Agent": "Mozilla/5.0"},
+        )
+
+        with urlopen(request, timeout=180) as response:
             with temporary.open("wb") as output:
                 shutil.copyfileobj(response, output)
 
         with zipfile.ZipFile(temporary) as archive:
             if archive.testzip() is not None:
-                raise ValueError("Corrupt ZIP download")
+                raise ValueError("Downloaded ZIP is corrupt")
 
         temporary.replace(destination)
-        return destination
 
     except Exception:
         temporary.unlink(missing_ok=True)
         raise
 
+    return destination
 
-def extract_airports(zip_path, output_path):
-    """Extract selected origin airports using chunked CSV reads."""
-    output_path.parent.mkdir(
-        parents=True,
-        exist_ok=True
-    )
 
-    temporary = output_path.with_suffix(".part")
+def process_month(zip_path, output_path):
+    """Convert one BTS ZIP to a compressed Parquet file.
+
+    Keep only analysis fields, retaining every flight
+    regardless of its departure airport.
+    """
+    temporary = output_path.with_suffix(".parquet.part")
     temporary.unlink(missing_ok=True)
 
-    rows_saved = 0
-    wrote_header = False
+    writer = None
+    total_rows = 0
+    airports = set()
 
     try:
         with zipfile.ZipFile(zip_path) as archive:
             csv_files = [
-                name for name in archive.namelist()
+                name
+                for name in archive.namelist()
                 if name.lower().endswith(".csv")
                 and not name.startswith("__MACOSX/")
             ]
 
             if len(csv_files) != 1:
                 raise ValueError(
-                    f"Expected one CSV in {zip_path.name}, "
+                    f"Expected one CSV in {zip_path.name}; "
                     f"found {len(csv_files)}"
                 )
 
             with archive.open(csv_files[0]) as source:
                 reader = pd.read_csv(
                     source,
+                    usecols=lambda name: name in COLUMNS,
+                    dtype=str,
                     chunksize=CHUNK_SIZE,
-                    low_memory=False
+                    keep_default_na=False,
                 )
 
+                missing = REQUIRED_COLUMNS - set(
+                    reader._engine.names
+                )
+                if missing:
+                    raise ValueError(
+                        f"Missing BTS fields: {sorted(missing)}"
+                    )
+
                 for chunk in reader:
-                    if "Origin" not in chunk.columns:
-                        raise ValueError(
-                            "Missing Origin column in BTS data"
-                        )
+                    # Keep a consistent schema across months.
+                    chunk = chunk.reindex(
+                        columns=COLUMNS,
+                        fill_value="",
+                    )
 
-                    selected = chunk.loc[
-                        chunk["Origin"].isin(AIRPORTS)
-                    ]
+                    # Blank strings represent missing values.
+                    chunk = chunk.replace("", None)
 
-                    if not selected.empty:
-                        selected.to_csv(
+                    airports.update(
+                        chunk["Origin"].dropna().unique()
+                    )
+
+                    # Keep all fields as strings on disk.
+                    # clean_flight_data() performs numeric
+                    # conversion when the data are analyzed.
+                    table = pa.Table.from_pandas(
+                        chunk,
+                        preserve_index=False,
+                        schema=pa.schema([
+                            pa.field(column, pa.string())
+                            for column in COLUMNS
+                        ]),
+                    )
+
+                    if writer is None:
+                        writer = pq.ParquetWriter(
                             temporary,
-                            mode="a",
-                            index=False,
-                            header=not wrote_header
+                            table.schema,
+                            compression="zstd",
                         )
 
-                        wrote_header = True
-                        rows_saved += len(selected)
+                    writer.write_table(table)
+                    total_rows += len(chunk)
 
-        if not wrote_header:
-            raise ValueError("No matching airport records found")
+        if total_rows == 0:
+            raise ValueError("No flight records found")
+
+        writer.close()
+        writer = None
 
         temporary.replace(output_path)
 
     except Exception:
+        if writer is not None:
+            writer.close()
         temporary.unlink(missing_ok=True)
         raise
 
-    return rows_saved
+    return total_rows, len(airports)
 
 
-def main():
-    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+def main(limit_months=None):
+    """Create nationwide monthly flight datasets."""
+    MONTHLY_DIR.mkdir(parents=True, exist_ok=True)
 
-    successful = 0
+    months = (
+        MONTHS[:limit_months]
+        if limit_months is not None
+        else MONTHS
+    )
+
+    completed = 0
     failed = []
 
-    for year, month in MONTHS:
-        output_path = (
-            OUTPUT_DIR / f"{year}_{month:02d}.csv"
-        )
+    for year, month in months:
+        period = f"{year}_{month:02d}"
+        output_path = MONTHLY_DIR / f"{period}.parquet"
 
         print(f"\nProcessing {year}-{month:02d}")
 
-        if output_path.exists() and output_path.stat().st_size > 0:
-            print("  CSV already exists; skipping")
-            successful += 1
-            continue
+        if output_path.is_file() and output_path.stat().st_size > 0:
+            try:
+                metadata = pq.ParquetFile(output_path).metadata
+                if metadata.num_rows > 0:
+                    print(
+                        f"  Existing file: "
+                        f"{metadata.num_rows:,} records"
+                    )
+                    completed += 1
+                    continue
+            except (OSError, ValueError):
+                pass
+
+            output_path.unlink()
 
         try:
-            zip_path = download_zip(year, month)
-
-            count = extract_airports(
+            zip_path = download_month(year, month)
+            count, airport_count = process_month(
                 zip_path,
-                output_path
+                output_path,
             )
 
-            successful += 1
-            print(f"  Saved {count:,} airport records")
+            completed += 1
 
-        except (HTTPError, URLError, OSError, ValueError,
-                zipfile.BadZipFile, pd.errors.ParserError) as exc:
+            print(f"  Flights saved: {count:,}")
+            print(f"  Departure airports: {airport_count}")
+            print(
+                f"  Parquet size: "
+                f"{output_path.stat().st_size / 1024**2:.1f} MB"
+            )
+
+        except Exception as exc:
+            failed.append(period)
             print(f"  FAILED: {exc}")
-            failed.append(f"{year}-{month:02d}")
 
-    print("\n" + "=" * 45)
-    print(f"Successful months: {successful}/{len(MONTHS)}")
+    print("\n" + "=" * 50)
+    print("NATIONWIDE BTS DOWNLOAD SUMMARY")
+    print(f"Months completed: {completed}/{len(months)}")
     print(f"Failed months: {failed or 'None'}")
-    print(f"CSV output directory: {OUTPUT_DIR}")
+    print(f"Output directory: {MONTHLY_DIR}")
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser()
+    parser.add_argument(
+        "--limit-months",
+        type=int,
+        default=None,
+        help="Process only the first N months for testing.",
+    )
+    args = parser.parse_args()
+
+    main(limit_months=args.limit_months)

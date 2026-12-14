@@ -1,8 +1,11 @@
 
-"""Merge BTS flight records with hourly airport weather.
+"""Merge nationwide BTS flights with cached historical weather.
 
 Run:
     uv run python examples/merge_flight_weather.py
+
+All original flight records are retained. Missing weather
+is explicitly identified rather than imputed or deleted.
 """
 
 from pathlib import Path
@@ -10,49 +13,48 @@ from pathlib import Path
 import pandas as pd
 
 
-FLIGHT_PATH = Path("data/airport_data_combined.csv")
-WEATHER_PATH = Path(
-    "data/weather/all_airport_weather.parquet"
-)
-OUTPUT_PATH = Path(
-    "data/processed/flight_weather_merged.parquet"
-)
+ROOT = Path("data/nationwide")
+MONTHLY_DIR = ROOT / "monthly"
+WEATHER_DIR = ROOT / "weather"
+CATALOG_PATH = ROOT / "airport_catalog.csv"
+OUTPUT_DIR = ROOT / "processed"
 
-AIRPORT_TIMEZONES = {
-    "DFW": "America/Chicago",
-    "DEN": "America/Denver",
-    "SLC": "America/Denver",
-}
+WEATHER_COLUMNS = [
+    "temperature_2m",
+    "relative_humidity_2m",
+    "precipitation",
+    "rain",
+    "snowfall",
+    "wind_speed_10m",
+    "wind_gusts_10m",
+    "weather_code",
+]
 
 
-def create_departure_timestamps(flights):
-    """Convert scheduled local departure times to UTC."""
+def create_utc_timestamps(flights, timezones):
+    """Convert local scheduled departures to UTC by airport.
+
+    Ambiguous or nonexistent daylight-saving timestamps
+    remain missing rather than being guessed.
+    """
     data = flights.copy()
 
-    required = {"FlightDate", "CRSDepTime", "Origin"}
-    missing = required - set(data.columns)
-
-    if missing:
-        raise ValueError(
-            f"Missing BTS columns: {sorted(missing)}"
-        )
-
-    data["flight_date"] = pd.to_datetime(
+    dates = pd.to_datetime(
         data["FlightDate"],
         format="mixed",
         errors="coerce",
     )
 
-    # CRSDepTime is HHMM, e.g. 530 = 05:30.
     times = pd.to_numeric(
-        data["CRSDepTime"], errors="coerce"
+        data["CRSDepTime"],
+        errors="coerce",
     )
 
     hours = times // 100
     minutes = times % 100
 
     valid = (
-        data["flight_date"].notna()
+        dates.notna()
         & times.notna()
         & (times >= 0)
         & (times <= 2400)
@@ -63,170 +65,273 @@ def create_departure_timestamps(flights):
         )
     )
 
-    # Treat a 2400 departure as midnight next day.
-    data["scheduled_local"] = pd.NaT
-
-    data.loc[valid, "scheduled_local"] = (
-        data.loc[valid, "flight_date"]
+    local = (
+        dates
         + pd.to_timedelta(
-            hours.loc[valid], unit="h"
+            hours.where(valid), unit="h"
         )
         + pd.to_timedelta(
-            minutes.loc[valid], unit="m"
+            minutes.where(valid), unit="m"
         )
     )
 
-    data["scheduled_departure_utc"] = pd.NaT
+    utc = pd.Series(
+        pd.NaT,
+        index=data.index,
+        dtype="datetime64[ns, UTC]",
+    )
 
-    # Build UTC-aware timestamps separately for
-    # each airport's local timezone.
-    parts = []
+    for airport, indices in data.groupby("Origin").groups.items():
+        timezone = timezones.get(airport)
 
-    for airport, timezone in AIRPORT_TIMEZONES.items():
-        subset = data.loc[
-            data["Origin"].eq(airport)
-        ].copy()
+        if not timezone:
+            continue
 
-        local_times = pd.to_datetime(
-            subset["scheduled_local"],
-            errors="coerce",
-        )
+        airport_local = local.loc[indices]
 
-        # Ambiguous fall DST times are marked missing;
-        # spring-forward nonexistent times are also
-        # marked missing rather than guessed.
-        localized = local_times.dt.tz_localize(
+        localized = airport_local.dt.tz_localize(
             timezone,
             ambiguous="NaT",
             nonexistent="NaT",
         )
 
-        subset["scheduled_departure_utc"] = (
-            localized.dt.tz_convert("UTC")
-        )
+        utc.loc[indices] = localized.dt.tz_convert("UTC")
 
-        parts.append(subset)
-
-    data = pd.concat(parts, ignore_index=True)
-
-    data["weather_time_utc"] = (
-        pd.to_datetime(
-            data["scheduled_departure_utc"],
-            utc=True,
-        ).dt.floor("h")
-    )
+    data["scheduled_departure_utc"] = utc
+    data["weather_time_utc"] = utc.dt.floor("h")
 
     return data
 
 
-def merge_flight_weather():
-    """Build a custom BTS + historical weather dataset."""
-    print("Loading BTS flight data...")
+def load_month_weather(flights):
+    """Load the relevant cached weather hours for one month."""
+    frames = []
+    available_airports = set()
 
-    flights = pd.read_csv(
-        FLIGHT_PATH,
-        low_memory=False,
-    )
+    for airport, group in flights.groupby("Origin"):
+        path = WEATHER_DIR / f"{airport}_weather.parquet"
 
-    print(f"Flights loaded: {len(flights):,}")
+        if not path.is_file():
+            continue
 
-    flights = create_departure_timestamps(flights)
+        hours = group["weather_time_utc"].dropna()
 
-    print("Loading historical weather...")
+        if hours.empty:
+            continue
 
-    weather = pd.read_parquet(WEATHER_PATH)
-
-    weather["weather_time_utc"] = pd.to_datetime(
-        weather["weather_time_utc"],
-        utc=True,
-    )
-
-    weather = weather.rename(
-        columns={"origin": "Origin"}
-    )
-
-    keys = ["Origin", "weather_time_utc"]
-
-    if weather.duplicated(keys).any():
-        raise ValueError(
-            "Weather contains duplicate airport/hour keys"
+        weather = pd.read_parquet(
+            path,
+            columns=["weather_time_utc", *WEATHER_COLUMNS],
         )
 
-    print("Merging flight and weather records...")
+        weather["weather_time_utc"] = pd.to_datetime(
+            weather["weather_time_utc"],
+            utc=True,
+        )
+
+        weather = weather.loc[
+            weather["weather_time_utc"].between(
+                hours.min(), hours.max()
+            )
+        ].copy()
+
+        weather["Origin"] = airport
+
+        keys = ["Origin", "weather_time_utc"]
+
+        if weather.duplicated(keys).any():
+            raise ValueError(
+                f"Duplicate weather timestamps for {airport}"
+            )
+
+        available_airports.add(airport)
+
+        if not weather.empty:
+            frames.append(weather)
+
+    if not frames:
+        raise ValueError(
+            "No matching cached weather files found."
+        )
+
+    combined = pd.concat(
+        frames,
+        ignore_index=True,
+    )
+
+    return combined, available_airports
+
+
+def merge_month(path, timezones):
+    """Merge one month and save the validated result."""
+    period = path.stem
+    output = OUTPUT_DIR / f"{period}.parquet"
+
+    print(f"\nProcessing {period}", flush=True)
+
+    flights = pd.read_parquet(path)
+
+    original_count = len(flights)
+
+    flights = create_utc_timestamps(
+        flights, timezones
+    )
+
+    weather, available_airports = load_month_weather(
+        flights
+    )
 
     merged = flights.merge(
         weather,
-        on=keys,
+        on=["Origin", "weather_time_utc"],
         how="left",
         validate="many_to_one",
         indicator=True,
     )
 
-    if len(merged) != len(flights):
+    if len(merged) != original_count:
         raise AssertionError(
-            "Merge unexpectedly changed flight count"
+            f"{period}: flight count changed during merge"
         )
 
     matched = merged["_merge"].eq("both")
-    match_rate = matched.mean() * 100
 
-    print("\nMERGE VALIDATION")
-    print("-" * 50)
-    print(f"Flight records: {len(merged):,}")
-    print(f"Matched weather: {matched.sum():,}")
-    print(f"Unmatched weather: {(~matched).sum():,}")
-    print(f"Match rate: {match_rate:.2f}%")
+    missing_timestamp = (
+        merged["weather_time_utc"].isna()
+    )
 
-    print("\nMissing scheduled UTC timestamps:")
+    missing_airport_weather = (
+        ~merged["Origin"].isin(available_airports)
+    )
+
+    merged["weather_status"] = "matched"
+
+    merged.loc[
+        ~matched, "weather_status"
+    ] = "hour_not_found"
+
+    merged.loc[
+        missing_airport_weather, "weather_status"
+    ] = "airport_weather_unavailable"
+
+    merged.loc[
+        missing_timestamp, "weather_status"
+    ] = "invalid_or_ambiguous_departure_time"
+
+    merged["weather_matched"] = matched
+
+    merged = merged.drop(columns="_merge")
+
+    temporary = output.with_suffix(".parquet.part")
+
+    try:
+        merged.to_parquet(
+            temporary,
+            compression="zstd",
+            index=False,
+        )
+        temporary.replace(output)
+    finally:
+        temporary.unlink(missing_ok=True)
+
+    status_counts = merged["weather_status"].value_counts()
+
+    result = {
+        "month": period,
+        "flights": original_count,
+        "weather_matched": int(matched.sum()),
+        "match_rate_pct": round(
+            100 * matched.mean(), 4
+        ),
+        "airport_weather_unavailable": int(
+            status_counts.get(
+                "airport_weather_unavailable", 0
+            )
+        ),
+        "invalid_or_ambiguous_departure_time": int(
+            status_counts.get(
+                "invalid_or_ambiguous_departure_time", 0
+            )
+        ),
+        "hour_not_found": int(
+            status_counts.get("hour_not_found", 0)
+        ),
+    }
+
     print(
-        merged["scheduled_departure_utc"]
-        .isna()
-        .sum()
+        f"  Flights: {original_count:,} | "
+        f"Weather matched: {matched.sum():,} | "
+        f"Rate: {result['match_rate_pct']:.2f}%"
     )
 
-    print("\nWeather match rates by airport:")
-    print(
-        merged.assign(weather_matched=matched)
-        .groupby("Origin")["weather_matched"]
-        .agg(["count", "sum", "mean"])
-        .to_string()
+    return result
+
+
+def main():
+    """Process all monthly flights and report weather coverage."""
+    catalog = pd.read_csv(CATALOG_PATH)
+
+    catalog = catalog.loc[
+        catalog["status"].eq("matched")
+    ]
+
+    timezones = dict(
+        zip(catalog["origin"], catalog["timezone"])
     )
 
-    # Simple weather features for descriptive analysis.
-    merged["is_precipitating"] = (
-        merged["precipitation"] > 0
-    ).where(merged["precipitation"].notna())
+    files = sorted(MONTHLY_DIR.glob("*.parquet"))
 
-    merged["is_snowing"] = (
-        merged["snowfall"] > 0
-    ).where(merged["snowfall"].notna())
+    if len(files) != 21:
+        raise ValueError(
+            f"Expected 21 monthly files; found {len(files)}"
+        )
 
-    merged["is_windy"] = (
-        merged["wind_speed_10m"] >= 30
-    ).where(merged["wind_speed_10m"].notna())
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-    merged = merged.drop(
-        columns=["_merge"]
-    )
+    results = []
 
-    OUTPUT_PATH.parent.mkdir(
-        parents=True, exist_ok=True
-    )
+    for path in files:
+        results.append(
+            merge_month(path, timezones)
+        )
 
-    # Retain the original BTS FlightDate column.
-    # The package will normalize it when loading the data.
-    if "FlightDate" in merged.columns:
-        merged = merged.drop(columns=["flight_date"])
+    summary = pd.DataFrame(results)
 
-    merged.to_parquet(
-        OUTPUT_PATH,
+    summary.to_csv(
+        OUTPUT_DIR / "merge_summary.csv",
         index=False,
     )
 
-    print(f"\nSaved custom dataset: {OUTPUT_PATH}")
+    total = int(summary["flights"].sum())
+    matched = int(summary["weather_matched"].sum())
 
-    return merged
+    if total != 12_300_617:
+        raise AssertionError(
+            f"Unexpected nationwide flight count: {total:,}"
+        )
+
+    print("\n" + "=" * 55)
+    print("NATIONWIDE WEATHER MERGE SUMMARY")
+    print("=" * 55)
+    print(f"Monthly files: {len(summary)}")
+    print(f"Total flights retained: {total:,}")
+    print(f"Weather matched: {matched:,}")
+    print(f"Match rate: {100 * matched / total:.2f}%")
+
+    for column in [
+        "airport_weather_unavailable",
+        "invalid_or_ambiguous_departure_time",
+        "hour_not_found",
+    ]:
+        print(
+            f"{column}: "
+            f"{summary[column].sum():,}"
+        )
+
+    print(
+        f"\nSaved results to: {OUTPUT_DIR}"
+    )
 
 
 if __name__ == "__main__":
-    merge_flight_weather()
+    main()
