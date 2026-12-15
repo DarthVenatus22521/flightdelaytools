@@ -128,6 +128,7 @@
 
 <h1 id="flightdelaytools">FlightDelayTools</h1>
 <p>FlightDelayTools is an installable Python package and interactive dashboard for exploring <strong>U.S. airline arrival delays, cancellations, and historical airport weather</strong>. The project uses the Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance dataset and the Open-Meteo Historical Weather API.</p>
+<p><strong><a href="https://flightdelaytools.streamlit.app/">Launch the live Streamlit dashboard</a></strong> · <strong><a href="technical_report/">Read the Technical Report</a></strong> · <a href="api/">API reference</a> · <a href="https://github.com/DarthVenatus22521/flightdelaytools">GitHub repository</a></p>
 <h2 id="project-at-a-glance">Project at a glance</h2>
 <table>
 <thead>
@@ -147,19 +148,19 @@
 </tr>
 <tr>
 <td>Airports with cached historical weather</td>
-<td style="text-align: right;"><strong>342</strong></td>
+<td style="text-align: right;"><strong>362</strong></td>
 </tr>
 <tr>
 <td>Flights matched to historical weather</td>
-<td style="text-align: right;"><strong>12,294,988 (99.95%)</strong></td>
+<td style="text-align: right;"><strong>12,300,613 (99.99997%)</strong></td>
 </tr>
 <tr>
 <td>Flights without a weather match</td>
-<td style="text-align: right;"><strong>5,629</strong></td>
+<td style="text-align: right;"><strong>4</strong></td>
 </tr>
 </tbody>
 </table>
-<p>All flight records were retained, including 5,625 records at airports without downloaded weather and four departures with ambiguous local times during the November 2025 daylight-saving transition. No valid timestamp with an available airport-weather file was missing its corresponding hourly weather record.</p>
+<p>All flight records were retained, and historical weather was downloaded for all 362 airports. The four unmatched flights have ambiguous local scheduled departure times during the November 2, 2025 daylight-saving transition. No flight with a valid, unambiguous departure timestamp lacked a corresponding weather hour. The match rate describes the airport-hour join, not the accuracy of every individual weather measurement.</p>
 <p>These figures describe the BTS-reporting flight population, <strong>not all U.S. aviation activity</strong>. See <a href="results/">Results and limitations</a>.</p>
 <h2 id="features">Features</h2>
 <ul>
@@ -173,7 +174,7 @@
 </ul>
 <h2 id="installation">Installation</h2>
 <p>Clone <a href="https://github.com/DarthVenatus22521/flightdelaytools">the GitHub repository</a> and run:</p>
-<pre><code class="language-bash">uv sync --extra dev
+<pre><code class="language-bash">uv sync
 uv run pytest -q
 </code></pre>
 <p>Alternatively:</p>
@@ -193,6 +194,8 @@ print(compare_airports(cleaned))
 </code></pre>
 <p>The synthetic records do not describe real airline performance.</p>
 <h2 id="interactive-dashboard">Interactive dashboard</h2>
+<p><strong><a href="https://flightdelaytools.streamlit.app/">Open FlightDelayTools on Streamlit Community Cloud</a></strong> — no local installation is needed to explore the dashboard.</p>
+<p>To run it locally instead:</p>
 <pre><code class="language-bash">uv run streamlit run streamlit_app.py
 </code></pre>
 <p>Use the sidebar <strong>Dataset</strong> selector to switch between the real nationwide summaries and the synthetic demonstration. Both modes include Historical Trends, Weather Analysis, Cancellations, and Predictions. The real mode uses small precomputed aggregates instead of loading the 12.3-million-row dataset into Streamlit.</p>
@@ -206,6 +209,8 @@ print(compare_airports(cleaned))
 <p>Download instructions, model evaluation, missingness caveats, and reproduction commands are documented in <a href="examples/">Examples</a> and <a href="results/">Results and limitations</a>.</p>
 <h2 id="documentation-pages">Documentation pages</h2>
 <ul>
+<li><strong><a href="technical_report/">Technical Report</a></strong> — motivating question, data processing, figures, findings, limitations, and disclosures</li>
+<li><strong><a href="https://flightdelaytools.streamlit.app/">Live Streamlit dashboard</a></strong> — interactive nationwide and synthetic datasets</li>
 <li><a href="examples/">Examples and reproducibility</a></li>
 <li><a href="results/">Nationwide results and limitations</a></li>
 <li><a href="api/">API reference</a></li>
@@ -292,5 +297,5 @@ print(compare_airports(cleaned))
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-14 23:59:25.504235+00:00
+Build Date UTC : 2026-12-15 00:09:25.572346+00:00
 -->

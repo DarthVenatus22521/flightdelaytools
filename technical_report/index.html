@@ -162,6 +162,7 @@
 <p><strong>STAT 386 · Fall 2026 · FlightDelayTools</strong><br />
 <strong>Author:</strong> Spencer Hales (individual project, with instructor approval)<br />
 <strong>Observation period:</strong> January 2025–September 2026</p>
+<p><strong><a href="https://flightdelaytools.streamlit.app/">Explore the live Streamlit dashboard</a></strong> · <a href="https://github.com/DarthVenatus22521/flightdelaytools">GitHub repository</a></p>
 <h2 id="motivating-question">Motivating question</h2>
 <p><strong>How do arrival-delay rates vary across U.S. departure airports, airlines, seasons, scheduled departure times, and historical weather conditions—and how well can schedule information available before departure predict a delay?</strong></p>
 <p>Arrival delays affect passengers and airline operations, but a single overall delay percentage can obscure important differences across airports, times, and operating conditions. This project builds a reusable Python package and a custom flight-weather dataset to explore those differences. The aim is descriptive inference and transparent predictive evaluation, <strong>not</strong> a causal estimate of weather effects or an operational delay-warning service.</p>
@@ -369,6 +370,7 @@
 <p>No personal passenger records are used. Redistribution and use of the weather service should respect the <a href="https://open-meteo.com/en/terms">provider's terms</a>.</p>
 <h2 id="reproducibility-and-project-links">Reproducibility and project links</h2>
 <ul>
+<li><strong><a href="https://flightdelaytools.streamlit.app/">Hosted Streamlit dashboard</a></strong></li>
 <li><a href="https://github.com/DarthVenatus22521/flightdelaytools">GitHub repository</a></li>
 <li><a href="../api/">API reference</a></li>
 <li><a href="../examples/">Reproduction examples</a></li>
@@ -376,7 +378,7 @@
 <li><a href="https://transtats.bts.gov/PREZIP/">BTS source data</a></li>
 <li><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo historical weather</a></li>
 </ul>
-<p>The full 21-month acquisition-and-merge pipeline is documented in the example scripts. A reader can run the compact-data dashboard locally without first downloading those large files. The final website must also link to the separately hosted, tested Streamlit application.</p>
+<p>The full 21-month acquisition-and-merge pipeline is documented in the example scripts. Readers can use the <a href="https://flightdelaytools.streamlit.app/">publicly hosted Streamlit dashboard</a> without installing the package or downloading the large flight-level datasets. The dashboard can also be run locally from the GitHub repository using <code>uv sync</code> followed by <code>uv run streamlit run streamlit_app.py</code>.</p>
 <h2 id="contributions-and-ai-assistance">Contributions and AI assistance</h2>
 <p>This was an <strong>individual project completed with Dr. Kerby's approval</strong>. I was responsible for specifying the question, building and executing the data collection and cleaning pipeline, validating the resulting flight-weather dataset, conducting the analysis and modeling, checking test outputs, and maintaining the repository and documentation.</p>
 <p>I used <strong>OpenAI ChatGPT substantially</strong> to assist with Python code drafting and debugging, package and Streamlit design, documentation edits, and interpretation and presentation of model results. I reviewed and executed the code myself, checked downloaded data and weather matches against program outputs, reran automated tests and documentation builds, and verified installation from a fresh GitHub clone. Results above are from executed analyses rather than invented outputs. AI-generated explanations, plots, and suggested methods were checked against the observed project results before inclusion.</p></div>
