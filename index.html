@@ -97,6 +97,10 @@
             
             <li class="nav-item" data-bs-level="1"><a href="#flightdelaytools" class="nav-link">FlightDelayTools</a>
               <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#research-question" class="nav-link">Research question</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
             <li class="nav-item" data-bs-level="2"><a href="#project-at-a-glance" class="nav-link">Project at a glance</a>
               <ul class="nav flex-column">
               </ul>
@@ -135,6 +139,9 @@
 <h1 id="flightdelaytools">FlightDelayTools</h1>
 <p>FlightDelayTools is an installable Python package and interactive dashboard for exploring <strong>U.S. airline arrival delays, cancellations, and historical airport weather</strong>. The project uses the Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance dataset and the Open-Meteo Historical Weather API.</p>
 <p><strong><a href="https://flightdelaytools.streamlit.app/">Launch the live Streamlit dashboard</a></strong> · <strong><a href="technical_report/">Read the Technical Report</a></strong> · <strong><a href="tutorial/">Follow the executed tutorial</a></strong> · <strong><a href="data_dictionary/">Data Dictionary</a></strong> · <a href="api/">API reference</a> · <a href="https://github.com/DarthVenatus22521/flightdelaytools">GitHub repository</a></p>
+<h2 id="research-question">Research question</h2>
+<p><strong>How do U.S. airline arrival-delay rates differ across departure airports, airlines, seasons, scheduled departure times, and historical weather conditions—and how well can predeparture schedule information predict a delay?</strong></p>
+<p>Using BTS flight records joined with Open-Meteo historical weather, this project examines these patterns through descriptive analysis and evaluates a schedule-based prediction model. The goal is to understand observed differences, <strong>not</strong> to claim that weather causes delays or to provide operational flight alerts. See the <a href="technical_report/">Technical Report</a> for the findings and limitations.</p>
 <h2 id="project-at-a-glance">Project at a glance</h2>
 <table>
 <thead>
@@ -305,5 +312,5 @@ print(compare_airports(cleaned))
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-15 00:34:26.061428+00:00
+Build Date UTC : 2026-12-15 00:41:09.267624+00:00
 -->
