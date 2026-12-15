@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://darthvenatus22521.github.io/flightdelaytools/tutorial/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Tutorial - FlightDelayTools</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">FlightDelayTools</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../technical_report/" class="nav-link">Technical Report</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Tutorial</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../results/" class="nav-link">Nationwide Results</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../api/" class="nav-link">API Reference</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../technical_report/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../examples/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/DarthVenatus22521/flightdelaytools" class="nav-link">DarthVenatus22521/flightdelaytools</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#executed-tutorial-analyze-flight-delays-with-flightdelaytools" class="nav-link">Executed tutorial: Analyze flight delays with FlightDelayTools</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-install-the-project" class="nav-link">1. Install the project</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-load-and-clean-the-bundled-data" class="nav-link">2. Load and clean the bundled data</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-compare-departure-airports" class="nav-link">3. Compare departure airports</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-filter-one-airport" class="nav-link">4. Filter one airport</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-make-a-reusable-visualization" class="nav-link">5. Make a reusable visualization</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-reproduce-and-verify-the-tutorial" class="nav-link">6. Reproduce and verify the tutorial</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="executed-tutorial-analyze-flight-delays-with-flightdelaytools">Executed tutorial: Analyze flight delays with FlightDelayTools</h1>
+<p>This tutorial walks through <strong>installing the package, loading data, cleaning flights, calculating delay rates, filtering an airport, and creating a chart</strong>. All Python examples below are <strong>actually executed on every MkDocs build</strong> by <code>examples/build_tutorial.py</code>. The displayed outputs and image are generated by that execution; a failure stops the site build.</p>
+<blockquote>
+<p><strong>Synthetic data, not nationwide findings.</strong> The included dataset contains <strong>24,000 artificial flight records</strong>, not BTS observations. This makes the tutorial reproducible from a fresh GitHub clone without downloading the full nationwide dataset. Do not interpret its percentages as real airline performance. For observed results, see the <a href="../technical_report/">Technical Report</a> and <a href="../results/">Nationwide Results</a>.</p>
+</blockquote>
+<h2 id="1-install-the-project">1. Install the project</h2>
+<p>From a terminal with Git and <a href="https://docs.astral.sh/uv/"><code>uv</code></a> installed:</p>
+<pre><code class="language-bash">git clone https://github.com/DarthVenatus22521/flightdelaytools.git
+cd flightdelaytools
+uv sync
+</code></pre>
+<p>The package uses the <code>src/flightdelaytools/</code> layout and is installed by <code>uv sync</code>. No API credentials are needed for this tutorial.</p>
+<h2 id="2-load-and-clean-the-bundled-data">2. Load and clean the bundled data</h2>
+<p>Run the following Python code from the repository root, for example in a Python session started with <code>uv run python</code>. The CSV-style BTS column names are normalized by <code>clean_flight_data</code>; it also creates <code>eligible_arrival</code> and <code>arrival_delayed_15</code> indicators.</p>
+<pre><code class="language-python">import pandas as pd
+from flightdelaytools import (
+    clean_flight_data,
+    compare_airports,
+    filter_flights,
+    plot_delay_rates,
+)
+
+raw = pd.read_parquet(&quot;examples/data/demo_flight_weather.parquet&quot;)
+flights = clean_flight_data(raw)
+assert len(flights) == 24_000
+print(f&quot;Loaded and cleaned {len(flights):,} synthetic flights.&quot;)
+</code></pre>
+<p><strong>Output from the documentation build</strong></p>
+<pre><code class="language-text">Loaded and cleaned 24,000 synthetic flights.
+</code></pre>
+<p>The flight is eligible for the delay-rate calculation only when it is <strong>not cancelled</strong>, <strong>not diverted</strong>, and has a valid recorded arrival delay. An arrival delayed <strong>at least 15 minutes</strong> counts as delayed.</p>
+<h2 id="3-compare-departure-airports">3. Compare departure airports</h2>
+<p><code>compare_airports()</code> computes each departure airport's flight count, eligible arrivals, delayed eligible arrivals, and delay rate. The rate is <code>100 × delayed_arrivals / eligible_arrivals</code>; it does <strong>not</strong> treat cancelled flights as on-time arrivals.</p>
+<pre><code class="language-python">airport_summary = compare_airports(flights).sort_values(
+    &quot;flights&quot;, ascending=False
+)
+columns = [
+    &quot;origin&quot;, &quot;flights&quot;, &quot;eligible_arrivals&quot;,
+    &quot;delayed_arrivals&quot;, &quot;delay_rate_pct&quot;,
+]
+print(airport_summary[columns].to_string(
+    index=False, float_format=lambda value: f&quot;{value:.2f}&quot;
+))
+</code></pre>
+<p><strong>Output from the documentation build</strong></p>
+<pre><code class="language-text">origin  flights  eligible_arrivals  delayed_arrivals  delay_rate_pct
+   DFW    10165               9998              2619           26.20
+   DEN    10033               9856              2320           23.54
+   SLC     3802               3735               754           20.19
+</code></pre>
+<p>These rows are grouped by <strong>departure</strong> airport (<code>origin</code>), not destination. The sums of the airport flight counts equal the 24,000 input records; group percentages must not be averaged to obtain a nationwide rate.</p>
+<h2 id="4-filter-one-airport">4. Filter one airport</h2>
+<p><code>filter_flights()</code> accepts a cleaned DataFrame and optional airline, origin, and date filters. Here we select the airport with the most flights in the bundled demonstration and recalculate its delay statistics.</p>
+<pre><code class="language-python">airport = str(airport_summary.iloc[0][&quot;origin&quot;])
+selected = filter_flights(flights, origins=airport)
+selected_summary = compare_airports(selected)
+print(f&quot;Selected departure airport: {airport}&quot;)
+print(f&quot;Flights in selection: {len(selected):,}&quot;)
+print(&quot;Delay rate for eligible arrivals: &quot;
+      f&quot;{selected_summary.iloc[0]['delay_rate_pct']:.2f}%&quot;)
+</code></pre>
+<p><strong>Output from the documentation build</strong></p>
+<pre><code class="language-text">Selected departure airport: DFW
+Flights in selection: 10,165
+Delay rate for eligible arrivals: 26.20%
+</code></pre>
+<p>The filter produces an independent subset. No records from other departure airports enter this airport's denominator.</p>
+<h2 id="5-make-a-reusable-visualization">5. Make a reusable visualization</h2>
+<p><code>plot_delay_rates()</code> returns a Matplotlib axes object, so you can change its labels or save the figure. This example saves the chart directly to the documentation assets folder.</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+ax = plot_delay_rates(airport_summary, category=&quot;origin&quot;)
+ax.figure.tight_layout()
+ax.figure.savefig(&quot;docs/assets/tutorial_airport_rates.png&quot;, dpi=140)
+plt.close(ax.figure)
+print(&quot;Saved docs/assets/tutorial_airport_rates.png&quot;)
+</code></pre>
+<p><strong>Output from the documentation build</strong></p>
+<pre><code class="language-text">Saved docs/assets/tutorial_airport_rates.png
+</code></pre>
+<p><img alt="Arrival-delay percentages for synthetic example airports" src="../assets/tutorial_airport_rates.png" /></p>
+<p><em>Chart generated during the documentation build from the bundled <strong>synthetic</strong> flights; delayed-arrival percentages use eligible arrivals, and labels show group sizes.</em></p>
+<h2 id="6-reproduce-and-verify-the-tutorial">6. Reproduce and verify the tutorial</h2>
+<p>The site is built with MkDocs. Its pre-build hook automatically executes all the examples and regenerates this Markdown page and chart:</p>
+<pre><code class="language-bash">uv run mkdocs build --strict
+</code></pre>
+<p>You can also run the same generator directly:</p>
+<pre><code class="language-bash">uv run python examples/build_tutorial.py
+</code></pre>
+<p>Both commands read only the tracked synthetic Parquet file. The generator asserts that the dataset contains 24,000 records, that airport totals reconcile, and that filtering and plotting succeed. If code changes make an example invalid, generation raises an exception instead of publishing stale results.</p>
+<p>For the real <strong>12,300,617-flight</strong> BTS/Open-Meteo analysis, follow the larger <a href="../examples/">Reproduction Workflow</a>, explore the <a href="https://flightdelaytools.streamlit.app/">live Streamlit dashboard</a>, and read the <a href="../technical_report/">Technical Report</a>. These real-data results are separate from this illustrative tutorial.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>

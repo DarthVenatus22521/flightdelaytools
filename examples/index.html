@@ -42,6 +42,9 @@
                                 <a href="../technical_report/" class="nav-link">Technical Report</a>
                             </li>
                             <li class="nav-item">
+                                <a href="../tutorial/" class="nav-link">Tutorial</a>
+                            </li>
+                            <li class="nav-item">
                                 <a href="./" class="nav-link active" aria-current="page">Examples</a>
                             </li>
                             <li class="nav-item">
@@ -59,7 +62,7 @@
                             </a>
                         </li>
                             <li class="nav-item">
-                                <a rel="prev" href="../technical_report/" class="nav-link">
+                                <a rel="prev" href="../tutorial/" class="nav-link">
                                     <i class="fa fa-arrow-left"></i> Previous
                                 </a>
                             </li>
@@ -178,7 +181,7 @@ uv run python examples/download_weather.py
 uv run python examples/merge_flight_weather.py
 </code></pre>
 <p>The merge preserves cancelled and diverted flights as well as flights without weather; those records are not silently discarded. Airport time zones are used to convert scheduled local departure times to UTC, and ambiguous daylight-saving times are flagged rather than guessed.</p>
-<p><strong>Verified merged result:</strong> 12,300,617 records, with 12,294,988 matched to hourly weather (99.95%). Missing weather comprises 5,625 flights at 20 airports without cached weather and four ambiguous scheduled departure timestamps. See <a href="../results/">Results and limitations</a>.</p>
+<p><strong>Verified merged result:</strong> The nationwide dataset contains <strong>12,300,617 BTS flight records</strong> from <strong>362 departure airports</strong>. Historical weather was downloaded for all <strong>362 airports</strong>, and <strong>12,300,613 flights (99.99997%)</strong> were successfully matched to an hourly weather record. The remaining <strong>four flights</strong> had ambiguous local scheduled departure times during the November 2, 2025 daylight-saving transition. <strong>No airports were missing downloaded weather files</strong>, and no valid, unambiguous departure timestamp lacked a corresponding weather hour. The match rate measures successful joins, not the accuracy or completeness of every weather measurement. See <a href="../results/">Results and limitations</a>.</p>
 <h3 id="inspect-merge-output">Inspect merge output</h3>
 <p>The merged month files reside under <code>data/nationwide/processed/</code>, with a monthly report at <code>data/nationwide/processed/merge_summary.csv</code>.</p>
 <pre><code class="language-python">import pandas as pd
@@ -262,7 +265,7 @@ print(summary.to_string(index=False))
 <pre><code class="language-bash">uv run streamlit run streamlit_app.py
 </code></pre>
 <p>The sidebar selects either the real nationwide summary dataset or the <strong>synthetic demonstration (24,000 flights)</strong>. Both are available when their respective files exist. Nationwide predictions use <code>nationwide_model.joblib</code> (or the local training output); demonstration predictions use the preserved <code>model.joblib</code>.</p>
-<p>The app includes Historical Trends, Weather Analysis, Cancellations, and Predictions.</p>
+<p>The app includes Historical Trends, Weather Analysis, Cancellations, and Predictions. You can also <a href="https://flightdelaytools.streamlit.app/">use the publicly hosted Streamlit dashboard</a> without installing the project locally.</p>
 <h2 id="7-original-three-airport-workflow">7. Original three-airport workflow</h2>
 <p>The original analysis of <strong>DFW, DEN, and SLC</strong> is retained separately. Its acquisition scripts are located in <code>examples/three_airport/</code>; this is a preserved baseline, not part of the 362-airport weather download pipeline.</p>
 <p>With its local input data available:</p>
