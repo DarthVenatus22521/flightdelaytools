@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        
+        
+        <link rel="canonical" href="https://darthvenatus22521.github.io/flightdelaytools/data_dictionary/">
+        <link rel="shortcut icon" href="../img/favicon.ico">
+        <title>Data Dictionary - FlightDelayTools</title>
+        <link href="../css/bootstrap.min.css" rel="stylesheet">
+        <link href="../css/fontawesome.min.css" rel="stylesheet">
+        <link href="../css/brands.min.css" rel="stylesheet">
+        <link href="../css/solid.min.css" rel="stylesheet">
+        <link href="../css/v4-font-face.min.css" rel="stylesheet">
+        <link href="../css/base.css" rel="stylesheet">
+        <link id="hljs-light" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github.min.css" >
+        <link id="hljs-dark" rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/github-dark.min.css" disabled>
+        <link href="../assets/_mkdocstrings.css" rel="stylesheet">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+        <script>hljs.highlightAll();</script> 
+    </head>
+
+    <body>
+        <div class="navbar fixed-top navbar-expand-lg navbar-dark bg-primary">
+            <div class="container">
+                <a class="navbar-brand" href="..">FlightDelayTools</a>
+                <!-- Expander button -->
+                <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target="#navbar-collapse" aria-controls="navbar-collapse" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Expanded navigation -->
+                <div id="navbar-collapse" class="navbar-collapse collapse">
+                        <!-- Main navigation -->
+                        <ul class="nav navbar-nav">
+                            <li class="nav-item">
+                                <a href=".." class="nav-link">Home</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../technical_report/" class="nav-link">Technical Report</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../tutorial/" class="nav-link">Tutorial</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="./" class="nav-link active" aria-current="page">Data Dictionary</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../examples/" class="nav-link">Examples</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../results/" class="nav-link">Nationwide Results</a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="../api/" class="nav-link">API Reference</a>
+                            </li>
+                        </ul>
+
+                    <ul class="nav navbar-nav ms-md-auto">
+                        <li class="nav-item">
+                            <a href="#" class="nav-link" data-bs-toggle="modal" data-bs-target="#mkdocs_search_modal">
+                                <i class="fa fa-search"></i> Search
+                            </a>
+                        </li>
+                            <li class="nav-item">
+                                <a rel="prev" href="../tutorial/" class="nav-link">
+                                    <i class="fa fa-arrow-left"></i> Previous
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a rel="next" href="../examples/" class="nav-link">
+                                    Next <i class="fa fa-arrow-right"></i>
+                                </a>
+                            </li>
+                            <li class="nav-item">
+                                <a href="https://github.com/DarthVenatus22521/flightdelaytools" class="nav-link">DarthVenatus22521/flightdelaytools</a>
+                            </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                    <div class="col-md-3"><div class="navbar-expand-md bs-sidebar hidden-print affix" role="complementary">
+    <div class="navbar-header">
+        <button type="button" class="navbar-toggler collapsed" data-bs-toggle="collapse" data-bs-target="#toc-collapse" title="Table of Contents">
+            <span class="fa fa-angle-down"></span>
+        </button>
+    </div>
+
+    
+    <div id="toc-collapse" class="navbar-collapse collapse card bg-body-tertiary">
+        <ul class="nav flex-column">
+            
+            <li class="nav-item" data-bs-level="1"><a href="#data-dictionary-and-dataset-access" class="nav-link">Data Dictionary and Dataset Access</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="2"><a href="#1-sources-access-and-data-lineage" class="nav-link">1. Sources, access, and data lineage</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#final-verified-coverage" class="nav-link">Final verified coverage</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#2-key-bts-flight-fields" class="nav-link">2. Key BTS flight fields</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#derived-flight-and-join-fields" class="nav-link">Derived flight and join fields</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#3-historical-weather-fields" class="nav-link">3. Historical weather fields</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#4-public-real-data-aggregates-direct-downloads" class="nav-link">4. Public real-data aggregates — direct downloads</a>
+              <ul class="nav flex-column">
+            <li class="nav-item" data-bs-level="3"><a href="#grouping-columns" class="nav-link">Grouping columns</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#common-numeric-columns-in-all-three-summaries" class="nav-link">Common numeric columns in all three summaries</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#calculating-meaningful-rates" class="nav-link">Calculating meaningful rates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="3"><a href="#read-an-aggregate-directly-from-github" class="nav-link">Read an aggregate directly from GitHub</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#5-synthetic-demonstration-dataset" class="nav-link">5. Synthetic demonstration dataset</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#6-rebuild-the-custom-dataset-and-aggregates" class="nav-link">6. Rebuild the custom dataset and aggregates</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+            <li class="nav-item" data-bs-level="2"><a href="#7-scope-and-responsible-interpretation" class="nav-link">7. Scope and responsible interpretation</a>
+              <ul class="nav flex-column">
+              </ul>
+            </li>
+              </ul>
+            </li>
+        </ul>
+    </div>
+</div></div>
+                    <div class="col-md-9" role="main">
+
+<h1 id="data-dictionary-and-dataset-access">Data Dictionary and Dataset Access</h1>
+<p><strong>FlightDelayTools · STAT 386 Fall 2026</strong><br />
+<strong>Study period:</strong> January 2025–September 2026 (21 months)<br />
+<strong>Primary observation:</strong> one BTS reporting-carrier flight record; weather is joined by departure airport and scheduled departure hour in UTC.</p>
+<p>This page describes the custom BTS–Open-Meteo flight-weather dataset, its key variables, the <strong>real aggregated Parquet files distributed with the repository</strong>, and the separate <strong>synthetic demonstration data</strong>. For analysis and interpretation, see the <a href="../technical_report/">Technical Report</a> and <a href="../results/">Nationwide Results</a>.</p>
+<h2 id="1-sources-access-and-data-lineage">1. Sources, access, and data lineage</h2>
+<table>
+<thead>
+<tr>
+<th>Stage</th>
+<th>Source or path</th>
+<th>Unit of observation</th>
+<th>Availability</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Raw airline activity</td>
+<td><a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&amp;gnoyr_VQ=FGJ">BTS Reporting Carrier On-Time Performance</a>; <a href="https://transtats.bts.gov/PREZIP/">BTS pre-zipped files</a></td>
+<td>One reported flight</td>
+<td>Public source; downloaded monthly files stored locally at <code>data/nationwide/monthly/</code></td>
+</tr>
+<tr>
+<td>Airport catalog</td>
+<td><code>data/nationwide/airport_catalog.csv</code>, created by <code>examples/build_airport_catalog.py</code></td>
+<td>One departure airport</td>
+<td>Generated locally; contains location/time-zone lookup information</td>
+</tr>
+<tr>
+<td>Historical weather</td>
+<td><a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical Weather API</a>, queried at airport coordinates</td>
+<td>One airport × UTC hour</td>
+<td>Public API; airport Parquet histories cached locally at <code>data/nationwide/weather/</code></td>
+</tr>
+<tr>
+<td>Custom merged dataset</td>
+<td><code>data/nationwide/processed/YYYY_MM.parquet</code>, created by <code>examples/merge_flight_weather.py</code></td>
+<td>One BTS flight plus its matching departure-airport weather hour, where available</td>
+<td>21 processed files generated locally; not committed because of size</td>
+</tr>
+<tr>
+<td>Published real aggregates</td>
+<td><code>examples/data/nationwide_*.parquet</code>, created by <code>examples/export_dashboard_data.py</code></td>
+<td>One grouped summary row</td>
+<td>Included in the public GitHub repository; direct downloads below</td>
+</tr>
+<tr>
+<td>Synthetic demonstration</td>
+<td><code>examples/data/demo_flight_weather.parquet</code></td>
+<td>One <strong>artificial</strong> flight record</td>
+<td>Included in GitHub; <strong>not</strong> real BTS flight observations</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Collection and validation:</strong> Final nationwide weather acquisition, merging, and summary export were validated on December 14, 2026. Data coverage is January 2025–September 2026; Open-Meteo hourly requests include a buffer from December 31, 2024 through October 2, 2026 to support timezone conversion. See the <a href="../examples/">acquisition and reproduction workflow</a> for executable commands. Public data are subject to the respective providers' access and usage terms.</p>
+<h3 id="final-verified-coverage">Final verified coverage</h3>
+<table>
+<thead>
+<tr>
+<th>Quality check</th>
+<th style="text-align: right;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Monthly BTS files</td>
+<td style="text-align: right;">21</td>
+</tr>
+<tr>
+<td>Flight records retained</td>
+<td style="text-align: right;"><strong>12,300,617</strong></td>
+</tr>
+<tr>
+<td>Distinct BTS departure airports</td>
+<td style="text-align: right;"><strong>362</strong></td>
+</tr>
+<tr>
+<td>Airports with downloaded historical weather</td>
+<td style="text-align: right;"><strong>362</strong></td>
+</tr>
+<tr>
+<td>Flights matched to an hourly weather record</td>
+<td style="text-align: right;"><strong>12,300,613 (99.99997%)</strong></td>
+</tr>
+<tr>
+<td>Flights unmatched</td>
+<td style="text-align: right;"><strong>4</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The four unmatched flight records have ambiguous scheduled local departure times during the November 2, 2025 daylight-saving transition. No airport lacked a downloaded weather history, and no valid, unambiguous departure timestamp lacked an available weather hour. All flight records were retained; missing weather was not filled with fabricated values. <strong>Successful matching does not establish that each weather measurement is complete or perfectly accurate.</strong></p>
+<h2 id="2-key-bts-flight-fields">2. Key BTS flight fields</h2>
+<p>These are the principal BTS fields used in joining, descriptive analysis, and model preparation. The raw BTS source may contain additional fields; this table is a <strong>project-focused dictionary</strong>, not a claim to enumerate every column in every raw file.</p>
+<table>
+<thead>
+<tr>
+<th>Field in merged data</th>
+<th>Meaning</th>
+<th>Type / unit</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>FlightDate</code></td>
+<td>Flight's calendar date</td>
+<td>Date</td>
+<td>Used with departure time and origin timezone</td>
+</tr>
+<tr>
+<td><code>Origin</code></td>
+<td>Departure airport</td>
+<td>Three-letter airport code</td>
+<td>Basis for airport grouping and weather lookup</td>
+</tr>
+<tr>
+<td><code>Dest</code></td>
+<td>Destination airport</td>
+<td>Airport code</td>
+<td>Used as a schedule-based model predictor</td>
+</tr>
+<tr>
+<td><code>Reporting_Airline</code></td>
+<td>BTS reporting air carrier</td>
+<td>Carrier code</td>
+<td>Not necessarily the marketed airline brand</td>
+</tr>
+<tr>
+<td><code>CRSDepTime</code></td>
+<td>Scheduled local departure</td>
+<td>HHMM numeric notation</td>
+<td><code>2400</code> represents midnight; <strong>not</strong> a UTC timestamp</td>
+</tr>
+<tr>
+<td><code>ArrDelay</code></td>
+<td>Reported arrival lateness relative to schedule</td>
+<td>Minutes, signed</td>
+<td>Negative values indicate early arrivals; can be missing</td>
+</tr>
+<tr>
+<td><code>Cancelled</code></td>
+<td>Flight cancellation indicator</td>
+<td>0/1</td>
+<td>Cancelled flights remain in the dataset but are not eligible arrivals</td>
+</tr>
+<tr>
+<td><code>Diverted</code></td>
+<td>Flight diversion indicator</td>
+<td>0/1</td>
+<td>Diverted flights are excluded from eligible arrival-delay rate</td>
+</tr>
+</tbody>
+</table>
+<h3 id="derived-flight-and-join-fields">Derived flight and join fields</h3>
+<table>
+<thead>
+<tr>
+<th>Field or concept</th>
+<th>Definition</th>
+<th>Type / unit</th>
+<th>Handling</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>scheduled_departure_utc</code></td>
+<td>Scheduled local <code>FlightDate</code> and <code>CRSDepTime</code> localized using the origin airport's IANA timezone, then converted to UTC</td>
+<td>Timezone-aware datetime</td>
+<td>Can be missing for invalid, ambiguous, or nonexistent local clock times</td>
+</tr>
+<tr>
+<td><code>weather_time_utc</code></td>
+<td><code>scheduled_departure_utc</code> rounded <strong>down</strong> to the hour</td>
+<td>Timezone-aware datetime (UTC)</td>
+<td>Join key with <code>Origin</code></td>
+</tr>
+<tr>
+<td><code>weather_matched</code></td>
+<td>Whether a flight successfully joined to a weather hour</td>
+<td>Boolean</td>
+<td><code>True</code> for 12,300,613 flights</td>
+</tr>
+<tr>
+<td><code>weather_status</code></td>
+<td>Explanation for successful or unsuccessful join</td>
+<td>Category</td>
+<td><code>matched</code>, <code>airport_weather_unavailable</code>, <code>invalid_or_ambiguous_departure_time</code>, or <code>hour_not_found</code></td>
+</tr>
+<tr>
+<td>Eligible arrival</td>
+<td>Not cancelled, not diverted, and numeric <code>ArrDelay</code> is present</td>
+<td>Boolean, derived in analysis</td>
+<td>Denominator for delay rates</td>
+</tr>
+<tr>
+<td>Arrival delayed ≥15 min</td>
+<td>Eligible arrival whose <code>ArrDelay</code> is at least 15</td>
+<td>Boolean, derived in analysis</td>
+<td>Numerator for delay rates</td>
+</tr>
+<tr>
+<td>Scheduled departure hour</td>
+<td>Valid <code>CRSDepTime</code> converted to hour 0–23</td>
+<td>Integer or missing</td>
+<td><code>2400</code> is mapped to hour 0; invalid HHMM values remain unknown</td>
+</tr>
+</tbody>
+</table>
+<p>A flight's <code>weather_time_utc</code> represents the <strong>scheduled departure hour at its origin airport</strong>, not the weather at its destination, its actual takeoff time, or the entire route.</p>
+<h2 id="3-historical-weather-fields">3. Historical weather fields</h2>
+<p>The cached Open-Meteo hourly histories contain the following fields; they are merged onto flights using departure airport and UTC hour. These are <strong>gridded historical estimates</strong>, not confirmed measurements from airport instruments.</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Description</th>
+<th>Unit / interpretation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temperature_2m</code></td>
+<td>Air temperature 2 meters above ground</td>
+<td>°C (API default)</td>
+</tr>
+<tr>
+<td><code>relative_humidity_2m</code></td>
+<td>Relative humidity 2 meters above ground</td>
+<td>%</td>
+</tr>
+<tr>
+<td><code>precipitation</code></td>
+<td>Total modeled precipitation during the hourly period</td>
+<td>mm</td>
+</tr>
+<tr>
+<td><code>rain</code></td>
+<td>Rain amount during the hourly period</td>
+<td>mm</td>
+</tr>
+<tr>
+<td><code>snowfall</code></td>
+<td>Snowfall in hourly period</td>
+<td>cm (Open-Meteo API convention)</td>
+</tr>
+<tr>
+<td><code>wind_speed_10m</code></td>
+<td>Wind speed at 10 meters above ground</td>
+<td>km/h (API default)</td>
+</tr>
+<tr>
+<td><code>wind_gusts_10m</code></td>
+<td>Wind gust speed at 10 meters above ground</td>
+<td>km/h (API default)</td>
+</tr>
+<tr>
+<td><code>weather_code</code></td>
+<td>WMO-style weather condition code</td>
+<td>Integer code; refer to <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo documentation</a></td>
+</tr>
+</tbody>
+</table>
+<p>The acquisition script does not request alternate measurement units; the table lists the API's standard conventions. Weather may vary locally at an airport, along a flight path, or at the arrival destination. Do not interpret a wet-versus-dry descriptive difference as a causal estimate.</p>
+<h2 id="4-public-real-data-aggregates-direct-downloads">4. Public real-data aggregates — direct downloads</h2>
+<p>These are <strong>three alternative groupings of the same 12,300,617 flight records</strong>. They are compact and contain real aggregated BTS/Open-Meteo statistics, but <strong>are not individual flight-level data</strong>. Each is published as a Parquet file in GitHub.</p>
+<table>
+<thead>
+<tr>
+<th>File (download)</th>
+<th>Grouped by</th>
+<th style="text-align: right;">Rows in final export</th>
+<th style="text-align: right;">Approx. size</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="https://github.com/DarthVenatus22521/flightdelaytools/raw/refs/heads/main/examples/data/nationwide_airport_airline_month.parquet">Airport × airline × month</a></td>
+<td><code>month</code>, <code>Origin</code>, <code>Reporting_Airline</code></td>
+<td style="text-align: right;">30,850</td>
+<td style="text-align: right;">0.30 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/DarthVenatus22521/flightdelaytools/raw/refs/heads/main/examples/data/nationwide_airport_hour_month.parquet">Airport × departure hour × month</a></td>
+<td><code>month</code>, <code>Origin</code>, <code>departure_hour</code></td>
+<td style="text-align: right;">75,152</td>
+<td style="text-align: right;">0.60 MiB</td>
+</tr>
+<tr>
+<td><a href="https://github.com/DarthVenatus22521/flightdelaytools/raw/refs/heads/main/examples/data/nationwide_airport_weather_month.parquet">Airport × weather condition × month</a></td>
+<td><code>month</code>, <code>Origin</code>, <code>weather_condition</code></td>
+<td style="text-align: right;">14,227</td>
+<td style="text-align: right;">0.39 MiB</td>
+</tr>
+</tbody>
+</table>
+<h3 id="grouping-columns">Grouping columns</h3>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Present in</th>
+<th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>month</code></td>
+<td>All three summaries</td>
+<td><code>YYYY-MM</code> string derived from the monthly processed file</td>
+</tr>
+<tr>
+<td><code>Origin</code></td>
+<td>All three summaries</td>
+<td>BTS departure airport code; missing origin is represented as <code>UNKNOWN</code> in exporter</td>
+</tr>
+<tr>
+<td><code>Reporting_Airline</code></td>
+<td>Airline summary</td>
+<td>BTS reporting carrier code; missing carrier becomes <code>UNKNOWN</code></td>
+</tr>
+<tr>
+<td><code>departure_hour</code></td>
+<td>Hour summary</td>
+<td>Scheduled <strong>local</strong> departure hour, 0–23; may be missing for invalid time</td>
+</tr>
+<tr>
+<td><code>weather_condition</code></td>
+<td>Weather summary</td>
+<td><code>Dry</code> when matched <code>precipitation == 0</code>; <code>Precipitation</code> when matched precipitation &gt; 0; otherwise <code>Unknown</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="common-numeric-columns-in-all-three-summaries">Common numeric columns in all three summaries</h3>
+<p>Each entry is a <strong>count or sum within that summary row</strong>, not a flight-level observation.</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Definition</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flights</code></td>
+<td>Number of BTS flight records in group</td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>cancelled_flights</code></td>
+<td>Number with <code>Cancelled == 1</code></td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>diverted_flights</code></td>
+<td>Number with <code>Diverted == 1</code></td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>eligible_arrivals</code></td>
+<td>Number not cancelled/diverted with nonmissing numeric <code>ArrDelay</code></td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>delayed_arrivals</code></td>
+<td>Eligible arrivals with <code>ArrDelay &gt;= 15</code></td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>weather_matched_flights</code></td>
+<td>Flights with <code>weather_matched == True</code></td>
+<td>Flights</td>
+</tr>
+<tr>
+<td><code>arrival_delay_minutes_sum</code></td>
+<td>Sum of <code>ArrDelay</code> among eligible arrivals</td>
+<td>Minutes; <strong>signed</strong></td>
+</tr>
+</tbody>
+</table>
+<p>The weather summary has <strong>six additional columns</strong>:</p>
+<table>
+<thead>
+<tr>
+<th>Column</th>
+<th>Definition</th>
+<th>Unit</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>temp_sum</code></td>
+<td>Sum of available matched <code>temperature_2m</code> values</td>
+<td>°C summed across observations</td>
+</tr>
+<tr>
+<td><code>temp_observations</code></td>
+<td>Number of matched flights with nonmissing temperature</td>
+<td>Flight-linked observations</td>
+</tr>
+<tr>
+<td><code>wind_sum</code></td>
+<td>Sum of available matched <code>wind_speed_10m</code> values</td>
+<td>km/h summed across observations</td>
+</tr>
+<tr>
+<td><code>wind_observations</code></td>
+<td>Number of matched flights with nonmissing wind speed</td>
+<td>Flight-linked observations</td>
+</tr>
+<tr>
+<td><code>precipitation_sum</code></td>
+<td>Sum of available matched <code>precipitation</code> values</td>
+<td>mm summed across flight-linked observations</td>
+</tr>
+<tr>
+<td><code>precipitation_observations</code></td>
+<td>Number of matched flights with nonmissing precipitation</td>
+<td>Flight-linked observations</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Interpretation of weather sums:</strong> the same airport-hour weather value may be attached to multiple flight records. Consequently, the weather sums count <strong>flight-linked measurements</strong>. They do not equal distinct hourly weather totals or physical precipitation accumulated over an airport's study period. To compute flight-weighted mean temperature, use <code>sum(temp_sum) / sum(temp_observations)</code> after selecting the desired group; similarly for wind and precipitation.</p>
+<h3 id="calculating-meaningful-rates">Calculating meaningful rates</h3>
+<p>For any set of summary rows, <strong>sum counts first</strong>:</p>
+<ul>
+<li><strong>Arrival-delay rate (%)</strong> = <code>100 * sum(delayed_arrivals) / sum(eligible_arrivals)</code>.</li>
+<li><strong>Cancellation rate (%)</strong> = <code>100 * sum(cancelled_flights) / sum(flights)</code>.</li>
+<li><strong>Weather match rate (%)</strong> = <code>100 * sum(weather_matched_flights) / sum(flights)</code>.</li>
+<li><strong>Mean arrival delay (minutes)</strong> = <code>sum(arrival_delay_minutes_sum) / sum(eligible_arrivals)</code>.</li>
+</ul>
+<p>If a denominator is zero, report the rate as undefined rather than zero. Do <strong>not</strong> average group percentages without their denominators, and do <strong>not</strong> add totals from the three alternative summary tables together.</p>
+<h3 id="read-an-aggregate-directly-from-github">Read an aggregate directly from GitHub</h3>
+<p>From an installed environment, read the tracked repository file:</p>
+<pre><code class="language-python">import pandas as pd
+
+summary = pd.read_parquet(
+    &quot;examples/data/nationwide_airport_airline_month.parquet&quot;
+)
+delayed = summary[&quot;delayed_arrivals&quot;].sum()
+eligible = summary[&quot;eligible_arrivals&quot;].sum()
+print(f&quot;Arrival delay rate: {100 * delayed / eligible:.2f}%&quot;)
+</code></pre>
+<p>This uses <strong>real</strong> aggregates. To learn the public package functions from executed examples using <strong>synthetic</strong> records instead, follow the <a href="../tutorial/">Executed Tutorial</a>.</p>
+<h2 id="5-synthetic-demonstration-dataset">5. Synthetic demonstration dataset</h2>
+<p><a href="https://github.com/DarthVenatus22521/flightdelaytools/raw/refs/heads/main/examples/data/demo_flight_weather.parquet">Download <code>demo_flight_weather.parquet</code></a>.</p>
+<p>This file contains <strong>24,000 synthetic flight and weather records</strong> used for reproducible function demonstrations and testing. Its airport names, patterns, and delay rates are simulated; they are <strong>not evidence about real flight or airport performance</strong>. The synthetic file is the input to the automatically executed <a href="../tutorial/">Tutorial</a>.</p>
+<h2 id="6-rebuild-the-custom-dataset-and-aggregates">6. Rebuild the custom dataset and aggregates</h2>
+<p>From a fresh repository clone, run <code>uv sync</code>, then use the documented <a href="../examples/">reproduction instructions</a>. The full historical workflow is:</p>
+<pre><code class="language-bash">uv run python examples/download_bts_data.py
+uv run python examples/build_airport_catalog.py
+uv run python examples/download_weather.py
+uv run python examples/merge_flight_weather.py
+uv run python examples/export_dashboard_data.py
+</code></pre>
+<p>The original 21 monthly merged datasets are <strong>not included in the GitHub checkout</strong>. Recreating them requires downloading the public-source records and historical weather, with substantial storage, processing time, and API usage. The three small aggregated Parquet tables and synthetic demo are already present in the repository, so reviewing the results or running the hosted <a href="https://flightdelaytools.streamlit.app/">Streamlit application</a> does not require that reconstruction.</p>
+<h2 id="7-scope-and-responsible-interpretation">7. Scope and responsible interpretation</h2>
+<p>BTS reporting-carrier records do not cover every U.S. flight, and the joined airport-hour weather represents the departure airport rather than in-flight conditions. Cancellations/diversions are kept for relevant descriptive rates but excluded from eligible-arrival delay outcomes. Four ambiguous local departure times remain unmatched rather than being assigned guessed UTC times. The predeparture predictive model uses schedule-related features, <strong>not</strong> weather observed retrospectively. See <a href="../results/">Results and limitations</a> for the detailed methodology and validation.</p>
+<p><strong>Sources:</strong> <a href="https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&amp;gnoyr_VQ=FGJ">BTS On-Time Performance</a>, <a href="https://transtats.bts.gov/PREZIP/">BTS PREZIP</a>, <a href="https://open-meteo.com/en/docs/historical-weather-api">Open-Meteo Historical API</a>, and <a href="https://github.com/DarthVenatus22521/flightdelaytools/blob/main/examples/export_dashboard_data.py">FlightDelayTools data export source code</a>.</p></div>
+            </div>
+        </div>
+
+        <footer class="col-md-12">
+            <hr>
+            <p>Documentation built with <a href="https://www.mkdocs.org/">MkDocs</a>.</p>
+        </footer>
+        <script src="../js/bootstrap.bundle.min.js"></script>
+        <script>
+            var base_url = "..",
+                shortcuts = {"help": 191, "next": 78, "previous": 80, "search": 83};
+        </script>
+        <script src="../js/base.js"></script>
+        <script src="../search/main.js"></script>
+
+        <div class="modal" id="mkdocs_search_modal" tabindex="-1" role="dialog" aria-labelledby="searchModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="searchModalLabel">Search</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>From here you can search these documents. Enter your search terms below.</p>
+                <form>
+                    <div class="form-group">
+                        <input type="search" class="form-control" placeholder="Search..." id="mkdocs-search-query" title="Type search term here">
+                    </div>
+                </form>
+                <div id="mkdocs-search-results" data-no-results-text="No results found"></div>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div><div class="modal" id="mkdocs_keyboard_modal" tabindex="-1" role="dialog" aria-labelledby="keyboardModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h4 class="modal-title" id="keyboardModalLabel">Keyboard Shortcuts</h4>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th style="width: 20%;">Keys</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="help shortcut"><kbd>?</kbd></td>
+                    <td>Open this help</td>
+                  </tr>
+                  <tr>
+                    <td class="next shortcut"><kbd>n</kbd></td>
+                    <td>Next page</td>
+                  </tr>
+                  <tr>
+                    <td class="prev shortcut"><kbd>p</kbd></td>
+                    <td>Previous page</td>
+                  </tr>
+                  <tr>
+                    <td class="search shortcut"><kbd>s</kbd></td>
+                    <td>Search</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="modal-footer">
+            </div>
+        </div>
+    </div>
+</div>
+
+    </body>
+</html>
