@@ -12,6 +12,7 @@ theme:
 nav:
   - Home: index.md
   - Technical Report: technical_report.md
+  - Tutorial: tutorial.md
   - Examples: examples.md
   - Nationwide Results: results.md
   - API Reference: api.md
@@ -28,3 +29,6 @@ plugins:
             show_root_heading: true
             docstring_style: numpy
             members_order: source
+
+hooks:
+  - examples/tutorial_hook.py

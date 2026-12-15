@@ -59,7 +59,7 @@ uv run python examples/merge_flight_weather.py
 
 The merge preserves cancelled and diverted flights as well as flights without weather; those records are not silently discarded. Airport time zones are used to convert scheduled local departure times to UTC, and ambiguous daylight-saving times are flagged rather than guessed.
 
-**Verified merged result:** 12,300,617 records, with 12,294,988 matched to hourly weather (99.95%). Missing weather comprises 5,625 flights at 20 airports without cached weather and four ambiguous scheduled departure timestamps. See [Results and limitations](results.md).
+**Verified merged result:** The nationwide dataset contains **12,300,617 BTS flight records** from **362 departure airports**. Historical weather was downloaded for all **362 airports**, and **12,300,613 flights (99.99997%)** were successfully matched to an hourly weather record. The remaining **four flights** had ambiguous local scheduled departure times during the November 2, 2025 daylight-saving transition. **No airports were missing downloaded weather files**, and no valid, unambiguous departure timestamp lacked a corresponding weather hour. The match rate measures successful joins, not the accuracy or completeness of every weather measurement. See [Results and limitations](results.md).
 
 ### Inspect merge output
 
@@ -123,7 +123,7 @@ uv run streamlit run streamlit_app.py
 
 The sidebar selects either the real nationwide summary dataset or the **synthetic demonstration (24,000 flights)**. Both are available when their respective files exist. Nationwide predictions use `nationwide_model.joblib` (or the local training output); demonstration predictions use the preserved `model.joblib`.
 
-The app includes Historical Trends, Weather Analysis, Cancellations, and Predictions.
+The app includes Historical Trends, Weather Analysis, Cancellations, and Predictions. You can also [use the publicly hosted Streamlit dashboard](https://flightdelaytools.streamlit.app/) without installing the project locally.
 
 ## 7. Original three-airport workflow
 

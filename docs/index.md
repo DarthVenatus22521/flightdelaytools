@@ -2,7 +2,7 @@
 
 FlightDelayTools is an installable Python package and interactive dashboard for exploring **U.S. airline arrival delays, cancellations, and historical airport weather**. The project uses the Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance dataset and the Open-Meteo Historical Weather API.
 
-**[Launch the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · **[Read the Technical Report](technical_report.md)** · [API reference](api.md) · [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
+**[Launch the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · **[Read the Technical Report](technical_report.md)** · **[Follow the executed tutorial](tutorial.md)** · [API reference](api.md) · [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
 
 ## Project at a glance
 
@@ -90,6 +90,7 @@ Download instructions, model evaluation, missingness caveats, and reproduction c
 
 - **[Technical Report](technical_report.md)** — motivating question, data processing, figures, findings, limitations, and disclosures
 - **[Live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** — interactive nationwide and synthetic datasets
+- **[Executed package tutorial](tutorial.md)** — installation, cleaning, filtering, and plotting with build-verified output
 - [Examples and reproducibility](examples.md)
 - [Nationwide results and limitations](results.md)
 - [API reference](api.md)
