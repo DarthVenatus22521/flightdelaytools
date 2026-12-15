@@ -2,17 +2,19 @@
 
 FlightDelayTools is an installable Python package and interactive dashboard for exploring **U.S. airline arrival delays, cancellations, and historical airport weather**. The project uses the Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance dataset and the Open-Meteo Historical Weather API.
 
+**[Launch the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · **[Read the Technical Report](technical_report.md)** · [API reference](api.md) · [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
+
 ## Project at a glance
 
 | Nationwide study (January 2025–September 2026) | Verified result |
 |---|---:|
 | Flight records | **12,300,617** |
 | BTS departure airports | **362** |
-| Airports with cached historical weather | **342** |
-| Flights matched to historical weather | **12,294,988 (99.95%)** |
-| Flights without a weather match | **5,629** |
+| Airports with cached historical weather | **362** |
+| Flights matched to historical weather | **12,300,613 (99.99997%)** |
+| Flights without a weather match | **4** |
 
-All flight records were retained, including 5,625 records at airports without downloaded weather and four departures with ambiguous local times during the November 2025 daylight-saving transition. No valid timestamp with an available airport-weather file was missing its corresponding hourly weather record.
+All flight records were retained, and historical weather was downloaded for all 362 airports. The four unmatched flights have ambiguous local scheduled departure times during the November 2, 2025 daylight-saving transition. No flight with a valid, unambiguous departure timestamp lacked a corresponding weather hour. The match rate describes the airport-hour join, not the accuracy of every individual weather measurement.
 
 These figures describe the BTS-reporting flight population, **not all U.S. aviation activity**. See [Results and limitations](results.md).
 
@@ -31,7 +33,7 @@ These figures describe the BTS-reporting flight population, **not all U.S. aviat
 Clone [the GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools) and run:
 
 ```bash
-uv sync --extra dev
+uv sync
 uv run pytest -q
 ```
 
@@ -64,6 +66,10 @@ The synthetic records do not describe real airline performance.
 
 ## Interactive dashboard
 
+**[Open FlightDelayTools on Streamlit Community Cloud](https://flightdelaytools.streamlit.app/)** — no local installation is needed to explore the dashboard.
+
+To run it locally instead:
+
 ```bash
 uv run streamlit run streamlit_app.py
 ```
@@ -82,6 +88,8 @@ Download instructions, model evaluation, missingness caveats, and reproduction c
 
 ## Documentation pages
 
+- **[Technical Report](technical_report.md)** — motivating question, data processing, figures, findings, limitations, and disclosures
+- **[Live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** — interactive nationwide and synthetic datasets
 - [Examples and reproducibility](examples.md)
 - [Nationwide results and limitations](results.md)
 - [API reference](api.md)

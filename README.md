@@ -2,7 +2,7 @@
 
 FlightDelayTools is an installable Python package for cleaning, analyzing, visualizing, and modeling U.S. airline arrival delays. It combines [Bureau of Transportation Statistics (BTS) Reporting Carrier On-Time Performance](https://www.transtats.bts.gov/DL_SelectFields.aspx?QO_fu146_anzr=b0-gvzr&gnoyr_VQ=FGJ) records with hourly historical weather from [Open-Meteo](https://open-meteo.com/en/docs/historical-weather-api).
 
-**[Documentation and API reference](https://darthvenatus22521.github.io/flightdelaytools/)** · [Source code](https://github.com/DarthVenatus22521/flightdelaytools)
+**[Launch the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · [Technical report](https://darthvenatus22521.github.io/flightdelaytools/technical_report/) · [Documentation and API reference](https://darthvenatus22521.github.io/flightdelaytools/) · [Source code](https://github.com/DarthVenatus22521/flightdelaytools)
 
 ## Verified nationwide study
 
@@ -46,9 +46,11 @@ python -m pip install git+https://github.com/DarthVenatus22521/flightdelaytools.
 
 ## Run the Interactive Dashboard
 
-FlightDelayTools includes a four-tab Streamlit dashboard that runs locally directly from the GitHub repository. No external hosting service or full historical-data download is required to explore the included datasets.
+FlightDelayTools includes a publicly hosted, four-tab Streamlit dashboard. **[Open the live app](https://flightdelaytools.streamlit.app/)** to explore the included datasets without installing Python or downloading the full historical flight records.
 
-**Install and launch:**
+The dashboard can also run locally from a clone of this repository:
+
+**Install and launch locally:**
 
 ```bash
 git clone https://github.com/DarthVenatus22521/flightdelaytools.git
@@ -68,7 +70,7 @@ Both modes include Historical Trends, Weather Analysis, Cancellations, and Predi
 
 The complete nationwide flight-level dataset is not required to run the dashboard because the repository includes compact, precomputed summary files.
 
-**Deployment:** The Streamlit application is intentionally distributed as a locally runnable Python application. Streamlit Community Cloud hosting is not required.
+**Hosted application:** [https://flightdelaytools.streamlit.app/](https://flightdelaytools.streamlit.app/) (Streamlit Community Cloud). The local-run commands above remain available for reproducibility.
 
 ## Project layout
 
@@ -81,7 +83,7 @@ The complete nationwide flight-level dataset is not required to run the dashboar
 | `examples/data/nationwide_*.parquet` | Small real-data dashboard aggregates |
 | `streamlit_app.py` | Four-tab Streamlit dashboard with dataset selector |
 | `model.joblib` | Original three-airport prediction model |
-| `nationwide_model.joblib` | Deployable nationwide model, when copied from local training output |
+| `nationwide_model.joblib` | Nationwide prediction model used by the dashboard |
 | `data/` | Locally downloaded/processed records (not committed) |
 | `outputs/` | Local analysis and model output (not committed) |
 | `docs/`, `mkdocs.yml` | GitHub Pages documentation and API reference |

@@ -4,6 +4,8 @@
 **Author:** Spencer Hales (individual project, with instructor approval)  
 **Observation period:** January 2025–September 2026
 
+**[Explore the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
+
 ## Motivating question
 
 **How do arrival-delay rates vary across U.S. departure airports, airlines, seasons, scheduled departure times, and historical weather conditions—and how well can schedule information available before departure predict a delay?**
@@ -141,6 +143,7 @@ No personal passenger records are used. Redistribution and use of the weather se
 
 ## Reproducibility and project links
 
+- **[Hosted Streamlit dashboard](https://flightdelaytools.streamlit.app/)**
 - [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
 - [API reference](api.md)
 - [Reproduction examples](examples.md)
@@ -148,7 +151,7 @@ No personal passenger records are used. Redistribution and use of the weather se
 - [BTS source data](https://transtats.bts.gov/PREZIP/)
 - [Open-Meteo historical weather](https://open-meteo.com/en/docs/historical-weather-api)
 
-The full 21-month acquisition-and-merge pipeline is documented in the example scripts. A reader can run the compact-data dashboard locally without first downloading those large files. The final website must also link to the separately hosted, tested Streamlit application.
+The full 21-month acquisition-and-merge pipeline is documented in the example scripts. Readers can use the [publicly hosted Streamlit dashboard](https://flightdelaytools.streamlit.app/) without installing the package or downloading the large flight-level datasets. The dashboard can also be run locally from the GitHub repository using `uv sync` followed by `uv run streamlit run streamlit_app.py`.
 
 ## Contributions and AI assistance
 
