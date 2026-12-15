@@ -4,6 +4,12 @@ FlightDelayTools is an installable Python package and interactive dashboard for 
 
 **[Launch the live Streamlit dashboard](https://flightdelaytools.streamlit.app/)** · **[Read the Technical Report](technical_report.md)** · **[Follow the executed tutorial](tutorial.md)** · **[Data Dictionary](data_dictionary.md)** · [API reference](api.md) · [GitHub repository](https://github.com/DarthVenatus22521/flightdelaytools)
 
+## Research question
+
+**How do U.S. airline arrival-delay rates differ across departure airports, airlines, seasons, scheduled departure times, and historical weather conditions—and how well can predeparture schedule information predict a delay?**
+
+Using BTS flight records joined with Open-Meteo historical weather, this project examines these patterns through descriptive analysis and evaluates a schedule-based prediction model. The goal is to understand observed differences, **not** to claim that weather causes delays or to provide operational flight alerts. See the [Technical Report](technical_report.md) for the findings and limitations.
+
 ## Project at a glance
 
 | Nationwide study (January 2025–September 2026) | Verified result |
